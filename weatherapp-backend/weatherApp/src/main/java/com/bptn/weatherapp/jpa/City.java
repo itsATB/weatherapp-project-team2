@@ -1,10 +1,10 @@
 
-package com.bptn.weatherapp;
+package com.bptn.weatherapp.jpa;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
-import com.bptn.weatherapp.jpa.Weather;
+
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 

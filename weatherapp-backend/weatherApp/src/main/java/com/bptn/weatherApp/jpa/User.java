@@ -1,4 +1,4 @@
-package com.bptn.weatherApp.jpa;
+package com.bptn.weatherapp.jpa;
 
 import java.io.Serializable;
 import java.sql.Timestamp;

@@ -1,9 +1,11 @@
 package com.bptn.weatherapp.service;
 
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
+
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Optional;
 
-import com.bptn.weatherapp.security.JwtService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +24,7 @@ import com.bptn.weatherapp.exception.domain.UsernameExistException;
 import com.bptn.weatherapp.jpa.User;
 import com.bptn.weatherapp.provider.ResourceProvider;
 import com.bptn.weatherapp.repository.UserRepository;
+import com.bptn.weatherapp.security.JwtService;
 
 @Service
 public class UserService {
@@ -142,5 +145,18 @@ public class UserService {
         this.userRepository.save(user);
 
         logger.debug("Email verified successfully for user: {}", username);
+    }
+
+    public void sendResetPasswordEmail(String emailId) {
+        User user = this.userRepository.findByEmailId(emailId)
+            .orElseThrow(() -> new UserNotFoundException(
+                "User not found with email: " + emailId
+            ));
+        
+        if(this.userRepository.findByEmailId(emailId).isPresent()) {
+            this.emailService.sendResetPasswordEmail(user);
+        } else {
+            logger.debug("Email ID does not exist: {}", emailId);
+        }
     }
 }

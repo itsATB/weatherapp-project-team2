@@ -8,7 +8,8 @@ import org.springframework.stereotype.Component;
 import com.bptn.weatherapp.provider.factory.YamlPropertySourceFactory;
 
 @Component
-@PropertySource(value = "classpath:config.yml", factory = YamlPropertySourceFactory.class)
+@PropertySource(value = "classpath:config.yml",
+        factory = YamlPropertySourceFactory.class)
 public class ResourceProvider {
 
     @Value("${jwt.secret}")

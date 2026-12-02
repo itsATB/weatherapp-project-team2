@@ -113,4 +113,15 @@ public class EmailService {
             );
         }
     }
+
+    @Async 
+    public void sendResetPasswordEmail(User user) {
+        this.sendEmail(
+                user,
+                this.provider.getClientResetParam(),
+                "reset_password",
+                String.format("Reset Password for %s %s", user.getFirstName(), user.getLastName()),
+                this.provider.getClientResetExpiration()
+        );
+    }
 }

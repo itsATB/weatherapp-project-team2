@@ -6,6 +6,7 @@ import BPTN from "../images/BPTN.png";
 import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 import { AiFillEyeInvisible, AiFillEye } from "react-icons/ai";
+import { signUpApi } from "../util/ApiUtil";
 
 import {
   API_BASE_URL,
@@ -22,30 +23,24 @@ import {
 
 const Signup = () => {
   const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
+  const onFormSubmit = async (values, actions) => {
+    //call the signUpApi and pass the field values
+    const apiResponse = await signUpApi(
+      values.firstName,
+      values.lastName,
+      values.username,
+      values.phone,
+      values.email,
+      values.password,
+    );
 
-  const onFormSubmit = async (values, { setSubmitting }) => {
-    try {
-      await axios.post(`${API_BASE_URL}/user/signup`, {
-        firstName: values.firstName,
-        lastName: values.lastName,
-        username: values.username,
-        phone: values.phone,
-        emailId: values.email,
-        password: values.password,
-      });
-
-      toast.success(
-        "Congratulations! Check your email to verify your account.",
-      );
-      navigate("/login");
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          "Unable to sign up. Please try again.",
-      );
-    } finally {
-      setSubmitting(false);
+    if (apiResponse.status === 1) {
+      toast(`Congratulations on successfully signing up!!
+    Verification email has been sent to ${values.email}`);
+      actions.resetForm();
+    } else {
+      toast(apiResponse.payLoad);
+      actions.resetForm();
     }
   };
   const toggle = () => {

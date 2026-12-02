@@ -1,152 +1,80 @@
-﻿---
-spring.application.name: weatherApp
-spring.jackson.time-zone: America/Toronto
-spring.jackson.date-format: "yyyy-MM-dd HH:mm:ss"
-
-# Logger 
-logging.level:
-  web: DEBUG
-  '[com.bptn.weatherapp]': DEBUG
-  '[org.hibernate.type]': INFO
-
-# Actuator Enabled
-management.endpoints:
-  web.exposure.include: "*"
-
-# Active Profile
+spring:
+  config:
+    import: optional:classpath:config.yml
+  application:
+    name: weatherApp
   jackson:
     time-zone: America/Toronto
     date-format: "yyyy-MM-dd HH:mm:ss"
-
-    # Email Settings
-    mail:
-      username: yourNewEmail@gmail.com
-      password: Enteryour2FAPassword
-      host: smtp.gmail.com
-      port: 587
-      protocol: smtp
-      properties:
-        mail:
-          smtp:
-            auth: true
-            starttls:
-              enable: true
-
-# Common Database Settings
+  mail:
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    host: smtp.gmail.com
+    port: 587
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  datasource:
+    url: jdbc:postgresql://db.uaoynjnfenzvxhfwbyix.supabase.co:5432/weatherapp?sslmode=require
+    username: postgres
+    password: 7VCimCjW6LcxCBtq
+    hikari:
+      maximum-pool-size: 2
   sql:
     init:
       continue-on-error: false
   jpa:
     show-sql: true
     open-in-view: false
-    properties:  
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        default_schema: public
+        format_sql: true
       jakarta:
         persistence:
           sharedCache:
             mode: ENABLE_SELECTIVE
-      hibernate:
-        '[format_sql]': true
-    hibernate:
-      naming.physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
 
+logging:
+  level:
+    web: DEBUG
+    "[com.bptn.weatherapp]": DEBUG
+    "[org.hibernate.type]": INFO
 
-# JWT Configuration
-jwt:
-  secret: 2?Q:mba;7mvN[^0=Ixw54z@YOiySC!TqGF)-20tOL`*qs^AlK_|gYoS;ah0r2Oj
-  expiration: 86_400_000
-  issuer: 'Obsidi Academy'
-  audience: WeatherApp
-  prefix: 'Bearer '
-  excluded.urls: >
-    /user/login,
-    /user/signup,
-    /user/reset/*,
-    /test/**,
-    /actuator/**,
-    /error
-
-# Open Weather API Configuration
-api:
-  key: YOUR_WEATHER_API_KEY
-  base:
-    url: https://api.openweathermap.org/data/2.5/weather
-
-# Client Configuration
-client:
-  url: http://localhost:3000
-  email:
-    verify:
-      param: verify
-      expiration: 86_400_000
-    reset:
-      param: reset
-      expiration: 86_400_000
-
-# H2 Server Configuration
-h2.server:
-  params: >
-    -tcp,
-    -tcpAllowOthers,
-    -tcpPort,
-    
-    
-
-
----
-
-# Default Profile
-spring:
-  config:
-    activate:
-      on-profile:
-        
-# Database Settings
-  datasource:
-    url: jdbc:postgresql://db.uaoynjnfenzvxhfwbyix.supabase.co:5432/postgres?sslmode=require
-    username: postgres
-    password: 7VCimCjW6LcxCBtq
-    hikari:
-      maximum-pool-size: 2
-  jpa:
-    properties:
-      hibernate:
-        default_schema: weatherapp
-    hibernate:
-      ddl-auto: validate      
-
----
-
-# Prod Profile
-server:
-  port: 8080
-  
-spring:
-  config:
-    activate:
-      on-profile: prod
-
----
-
-# Test Profile
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
 
 server:
   port: 8080
-  
+
+---
 spring:
   config:
-    activate.on-profile: test  
-  
-# Database Settings
-  sql.init:
-    mode: always
-    continue-on-error: false
+    activate:
+      on-profile: test
   datasource:
     url: jdbc:h2:mem:testdb
     username: sa
-    password: sa123#
-    driverClassName: org.h2.Driver
+    password: "sa123#"
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      continue-on-error: false
   jpa:
-    hibernate.ddl-auto: create-drop
+    hibernate:
+      ddl-auto: create-drop
     defer-datasource-initialization: true
     database-platform: org.hibernate.dialect.H2Dialect
   h2:
@@ -156,5 +84,3 @@ spring:
       settings:
         trace: false
         web-allow-others: true
-
-

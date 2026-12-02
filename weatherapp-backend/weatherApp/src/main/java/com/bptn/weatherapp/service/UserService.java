@@ -159,4 +159,21 @@ public class UserService {
             logger.debug("Email ID does not exist: {}", emailId);
         }
     }
+
+    public void resetPassword(String newPassword) {
+        String username = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = this.userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "User not found with username: " + username
+                ));
+
+        user.setPassword(this.passwordEncoder.encode(newPassword));
+        this.userRepository.save(user);
+
+        logger.debug("Password reset successfully for user: {}", username);
+    }
 }

@@ -5,6 +5,7 @@ import BPTN from "../images/BPTN.png";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { AiFillEyeInvisible, AiFillEye } from "react-icons/ai";
+import { signUpApi } from "../util/ApiUtil";
 
 import {
   FIRSTNAME_MIN_LENGTH,
@@ -20,9 +21,25 @@ import {
 
 const Signup = () => {
   const [open, setOpen] = useState(false);
-  const onFormSubmit = async (values) => {
-    console.log({ ...values, password: "[redacted]" });
-    toast("Congratulations on successfully signing up!!");
+  const onFormSubmit = async (values, actions) => {
+    //call the signUpApi and pass the field values
+    const apiResponse = await signUpApi(
+      values.firstName,
+      values.lastName,
+      values.username,
+      values.phone,
+      values.email,
+      values.password,
+    );
+
+    if (apiResponse.status === 1) {
+      toast(`Congratulations on successfully signing up!!
+    Verification email has been sent to ${values.email}`);
+      actions.resetForm();
+    } else {
+      toast(apiResponse.payLoad);
+      actions.resetForm();
+    }
   };
   const toggle = () => {
     setOpen(!open);

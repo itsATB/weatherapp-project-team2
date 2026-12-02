@@ -18,7 +18,7 @@ import jakarta.persistence.Table;
 
 
 @Entity
-@Table(name = "\"Weather\"")
+@Table(name = "\"weather\"")
 public class Weather implements Serializable {
 
     private static final long serialVersionUID = 1L;

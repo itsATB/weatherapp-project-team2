@@ -48,6 +48,7 @@ public class EmailService {
                 String.format("Welcome %s %s", user.getFirstName(), user.getLastName()),
                 this.provider.getClientVerifyExpiration()
         );
+
     }
 
     private void sendEmail(

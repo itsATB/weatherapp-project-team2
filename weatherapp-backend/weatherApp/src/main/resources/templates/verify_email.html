@@ -16,7 +16,12 @@
 <div> Your username is <b th:text="${user.username}"></b></div>
 <div>
     <p>Click the following link to confirm your email and finish signing up for the WeatherApp:</p>
-    <p th:text="${client} + '/' + ${param} + '/' + ${token}"></p>
+    <p>
+        <a th:href="${client} + '/' + ${param} + '/' + ${token}"
+           th:text="${client} + '/' + ${param} + '/' + ${token}">
+            Verify your email
+        </a>
+    </p>
     <p>This link is valid for 24 hours.</p>
     <p>If you did not sign up for the WeatherApp, ignore this email.</p>
     <p>Need help or have questions?</p>

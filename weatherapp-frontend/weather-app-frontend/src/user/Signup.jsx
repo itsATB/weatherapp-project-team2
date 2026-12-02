@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import axios from "axios";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import BPTN from "../images/BPTN.png";
 import toast from "react-hot-toast";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AiFillEyeInvisible, AiFillEye } from "react-icons/ai";
 
 import {
+  API_BASE_URL,
   FIRSTNAME_MIN_LENGTH,
   FIRSTNAME_MAX_LENGTH,
   LASTNAME_MIN_LENGTH,
@@ -20,9 +22,31 @@ import {
 
 const Signup = () => {
   const [open, setOpen] = useState(false);
-  const onFormSubmit = async (values) => {
-    console.log({ ...values, password: "[redacted]" });
-    toast("Congratulations on successfully signing up!!");
+  const navigate = useNavigate();
+
+  const onFormSubmit = async (values, { setSubmitting }) => {
+    try {
+      await axios.post(`${API_BASE_URL}/user/signup`, {
+        firstName: values.firstName,
+        lastName: values.lastName,
+        username: values.username,
+        phone: values.phone,
+        emailId: values.email,
+        password: values.password,
+      });
+
+      toast.success(
+        "Congratulations! Check your email to verify your account.",
+      );
+      navigate("/login");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Unable to sign up. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
   const toggle = () => {
     setOpen(!open);

@@ -1,27 +1,37 @@
----
-spring.application.name: weatherApp
-spring.jackson.time-zone: America/Toronto
-spring.jackson.date-format: "yyyy-MM-dd HH:mm:ss"
-spring.mail.username: ${MAIL_USERNAME:}
-spring.mail.password: ${MAIL_PASSWORD:}
-spring.mail.host: smtp.gmail.com
-spring.mail.port: 587
-spring.mail.protocol: smtp
-spring.mail.properties.mail.smtp.auth: true
-spring.mail.properties.mail.smtp.starttls.enable: true
+spring:
+  config:
+    import: optional:classpath:config.yml
+  application:
+    name: weatherApp
+  jackson:
+    time-zone: America/Toronto
+    date-format: "yyyy-MM-dd HH:mm:ss"
+  mail:
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    host: smtp.gmail.com
+    port: 587
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  datasource:
+    url: jdbc:postgresql://db.uaoynjnfenzvxhfwbyix.supabase.co:5432/weatherapp?sslmode=require
+    username: postgres
+    password: 7VCimCjW6LcxCBtq
+    hikari:
+      maximum-pool-size: 2
 
-# Logger 
+# Logger
 logging.level:
   web: DEBUG
   '[com.bptn.weatherapp]': DEBUG
   '[org.hibernate.type]': INFO
 
-# Actuator Enabled
-management.endpoints:
-  web.exposure.include: "*"
-
 # Active Profile
-
 
   # Common Database Settings
   sql:
@@ -30,16 +40,30 @@ management.endpoints:
   jpa:
     show-sql: true
     open-in-view: false
-    properties:  
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        default_schema: public
+        format_sql: true
       jakarta:
         persistence:
           sharedCache:
             mode: ENABLE_SELECTIVE
-      hibernate:
-        '[format_sql]': true
-    hibernate:
-      naming.physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
 
+logging:
+  level:
+    web: DEBUG
+    "[com.bptn.weatherapp]": DEBUG
+    "[org.hibernate.type]": INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
 
 # JWT Configuration
 jwt:
@@ -81,6 +105,7 @@ h2.server:
     -tcpPort,
     
 
+
 ---
 
 # Default Profile
@@ -120,22 +145,24 @@ spring:
 
 server:
   port: 8080
-  
+
+---
 spring:
   config:
-    activate.on-profile: test  
-  
-# Database Settings
-  sql.init:
-    mode: always
-    continue-on-error: false
+    activate:
+      on-profile: test
   datasource:
     url: jdbc:h2:mem:testdb
     username: sa
-    password: sa123#
-    driverClassName: org.h2.Driver
+    password: "sa123#"
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      continue-on-error: false
   jpa:
-    hibernate.ddl-auto: create-drop
+    hibernate:
+      ddl-auto: create-drop
     defer-datasource-initialization: true
     database-platform: org.hibernate.dialect.H2Dialect
   h2:
@@ -145,5 +172,3 @@ spring:
       settings:
         trace: false
         web-allow-others: true
-
-

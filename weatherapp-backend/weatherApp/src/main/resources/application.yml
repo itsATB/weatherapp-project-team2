@@ -12,18 +12,23 @@ management.endpoints:
   web.exposure.include: "*"
 
 # Active Profile
-spring:
-  profiles:
-    active: prod
-
-# DevTools Enabled     
-  devtools:
-    add-properties: true
-
-# Jackson Settings
   jackson:
     time-zone: America/Toronto
-    date-format: "yyyy-MM-dd HH:mm:ss" 
+    date-format: "yyyy-MM-dd HH:mm:ss"
+
+    # Email Settings
+    mail:
+      username: yourNewEmail@gmail.com
+      password: Enteryour2FAPassword
+      host: smtp.gmail.com
+      port: 587
+      protocol: smtp
+      properties:
+        mail:
+          smtp:
+            auth: true
+            starttls:
+              enable: true
 
 # Common Database Settings
   sql:
@@ -70,18 +75,7 @@ server:
 spring:
   config:
     activate:
-      on-profile: prod  
-  
-# Database Settings
-  datasource:
-    url: jdbc:postgresql://postgres:7VCimCjW6LcxCBtq@db.uaoynjnfenzvxhfwbyix.supabase.co:5432/postgres
-    username: postgres
-    password: 7VCimCjW6LcxCBtq
-    hikari:
-      maximum-pool-size: 2  
-  jpa:
-    hibernate:
-      ddl-auto: validate
+      on-profile: prod
 
 ---
 

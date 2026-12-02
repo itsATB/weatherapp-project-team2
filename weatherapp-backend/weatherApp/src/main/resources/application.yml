@@ -18,6 +18,10 @@ spring:
           auth: true
           starttls:
             enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
   datasource:
     url: jdbc:postgresql://db.uaoynjnfenzvxhfwbyix.supabase.co:5432/weatherapp?sslmode=require
     username: postgres
@@ -84,7 +88,7 @@ api:
 
 # Client Configuration
 client:
-  url: http://localhost:3000
+  url: ${CLIENT_URL:http://localhost:5173}
   email:
     verify:
       param: verify
@@ -109,7 +113,7 @@ spring:
   config:
     activate:
       on-profile:
-        
+
 # Database Settings
   datasource:
     url: jdbc:postgresql://db.uaoynjnfenzvxhfwbyix.supabase.co:5432/weatherapp?sslmode=require
@@ -122,14 +126,14 @@ spring:
       hibernate:
         default_schema: weatherapp
     hibernate:
-      ddl-auto: validate      
+      ddl-auto: validate
 
 ---
 
 # Prod Profile
 server:
   port: 8080
-  
+
 spring:
   config:
     activate:

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bptn.weatherapp.jpa.User;
@@ -75,5 +76,11 @@ public class UserController {
     public void sendResetPasswordEmail(@PathVariable String emailId){
         logger.debug("Sending reset password email to: {}", emailId);
         this.userService.sendResetPasswordEmail(emailId);
+    }
+
+    @PostMapping("/reset")
+    public void resetPassword(@RequestParam String newPassword) {
+        logger.debug("Resetting password for user: {}", newPassword);
+        this.userService.resetPassword(newPassword);
     }
 }

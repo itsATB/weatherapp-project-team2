@@ -6,9 +6,12 @@ import java.time.Instant;
 
 import com.bptn.weatherapp.exception.domain.EmailExistException;
 import com.bptn.weatherapp.exception.domain.UsernameExistException;
+import com.bptn.weatherapp.exception.domain.UserNotFoundException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -81,5 +84,29 @@ public class UserService {
         logger.debug("User registered successfully: {}", user.getUsername());
 
         return user;
+    }
+
+    // Verify the currently logged-in user's email
+    public void verifyEmail() {
+
+        // Retrieve username of currently logged-in user
+        String username = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        // Retrieve user from database
+        User user = this.userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "User not found with username: " + username
+                ));
+
+        // Update email verification status
+        user.setEmailVerified(true);
+
+        // Save updated user
+        this.userRepository.save(user);
+
+        logger.debug("Email verified successfully for user: {}", username);
     }
 }

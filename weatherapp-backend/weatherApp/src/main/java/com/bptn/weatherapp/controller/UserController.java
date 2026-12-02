@@ -4,7 +4,9 @@ package com.bptn.weatherapp.controller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,5 +32,26 @@ public class UserController {
         logger.debug("Signing up user: {}", user.getUsername());
 
         return this.userService.signup(user);
+    }
+
+    @GetMapping("/verify/email")
+    public ResponseEntity<?> verifyEmail() {
+
+        logger.debug("Verifying user email");
+
+        try {
+
+            this.userService.verifyEmail();
+
+            return ResponseEntity.ok().build();
+
+        } catch (Exception e) {
+
+            logger.error("Email verification failed: {}", e.getMessage());
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+        }
     }
 }

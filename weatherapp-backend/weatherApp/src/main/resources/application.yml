@@ -24,16 +24,6 @@ spring:
     password: 7VCimCjW6LcxCBtq
     hikari:
       maximum-pool-size: 2
-
-# Logger
-logging.level:
-  web: DEBUG
-  '[com.bptn.weatherapp]': DEBUG
-  '[org.hibernate.type]': INFO
-
-# Active Profile
-
-  # Common Database Settings
   sql:
     init:
       continue-on-error: false
@@ -52,6 +42,12 @@ logging.level:
         persistence:
           sharedCache:
             mode: ENABLE_SELECTIVE
+
+# Logger
+logging.level:
+  web: DEBUG
+  '[com.bptn.weatherapp]': DEBUG
+  '[org.hibernate.type]': INFO
 
 logging:
   level:

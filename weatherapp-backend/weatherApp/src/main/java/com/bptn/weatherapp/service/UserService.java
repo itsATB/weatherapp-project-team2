@@ -1,21 +1,26 @@
-
 package com.bptn.weatherapp.service;
 
 import java.sql.Timestamp;
 import java.time.Instant;
 
-import com.bptn.weatherapp.exception.domain.EmailExistException;
-import com.bptn.weatherapp.exception.domain.UsernameExistException;
-import com.bptn.weatherapp.exception.domain.UserNotFoundException;
-
+import com.bptn.weatherapp.security.JwtService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.bptn.weatherapp.exception.domain.EmailExistException;
+import com.bptn.weatherapp.exception.domain.EmailNotVerifiedException;
+import com.bptn.weatherapp.exception.domain.UserNotFoundException;
+import com.bptn.weatherapp.exception.domain.UsernameExistException;
 import com.bptn.weatherapp.jpa.User;
+import com.bptn.weatherapp.provider.ResourceProvider;
 import com.bptn.weatherapp.repository.UserRepository;
 
 @Service
@@ -33,19 +38,23 @@ public class UserService {
     @Autowired
     PasswordEncoder passwordEncoder;
 
+    @Autowired
+    AuthenticationManager authenticationManager;
+
+    @Autowired
+    JwtService jwtService;
+
+    @Autowired
+    ResourceProvider provider;
+
     public void validateUsernameAndEmail(String username, String emailId) {
-
-        // Check if username already exists
         if (this.userRepository.findByUsername(username).isPresent()) {
-
             throw new UsernameExistException(
                     "Username already exists in the system."
             );
         }
 
-        // Check if email already exists
         if (this.userRepository.findByEmailId(emailId).isPresent()) {
-
             throw new EmailExistException(
                     "Email already exists in the system."
             );
@@ -53,32 +62,19 @@ public class UserService {
     }
 
     public User signup(User user) {
-
-        // Convert username and email to lowercase
         user.setUsername(user.getUsername().toLowerCase());
         user.setEmailId(user.getEmailId().toLowerCase());
 
-        // Validate username and email
         this.validateUsernameAndEmail(
                 user.getUsername(),
                 user.getEmailId()
         );
 
-        // Set email verification to false
         user.setEmailVerified(false);
-
-        // Encrypt password
-        user.setPassword(
-                this.passwordEncoder.encode(user.getPassword())
-        );
-
-        // Set account creation timestamp
+        user.setPassword(this.passwordEncoder.encode(user.getPassword()));
         user.setCreatedOn(Timestamp.from(Instant.now()));
 
-        // Save user to database
         this.userRepository.save(user);
-
-        // Send verification email
         this.emailService.sendVerificationEmail(user);
 
         logger.debug("User registered successfully: {}", user.getUsername());
@@ -86,25 +82,63 @@ public class UserService {
         return user;
     }
 
-    // Verify the currently logged-in user's email
-    public void verifyEmail() {
+    private static User isEmailVerified(User user) {
+        if (Boolean.FALSE.equals(user.getEmailVerified())) {
+            throw new EmailNotVerifiedException(
+                    "Email requires verification: " + user.getEmailId()
+            );
+        }
 
-        // Retrieve username of currently logged-in user
+        return user;
+    }
+
+    private Authentication authenticate(String username, String password) {
+        UsernamePasswordAuthenticationToken authenticationToken =
+                new UsernamePasswordAuthenticationToken(username, password);
+
+        return this.authenticationManager.authenticate(authenticationToken);
+    }
+
+    public User authenticate(User user) {
+        this.authenticate(user.getUsername(), user.getPassword());
+
+        User authenticatedUser = this.userRepository
+                .findByUsername(user.getUsername())
+                .orElseThrow(() -> new UserNotFoundException(
+                        "User not found with username: " + user.getUsername()
+                ));
+
+        return isEmailVerified(authenticatedUser);
+    }
+
+    public HttpHeaders generateJwtHeader(String username) {
+        HttpHeaders headers = new HttpHeaders();
+
+        String token = this.jwtService.generateJwtToken(
+                username,
+                this.provider.getJwtExpiration()
+        );
+
+        headers.add(
+                HttpHeaders.AUTHORIZATION,
+                this.provider.getJwtPrefix() + token
+        );
+
+        return headers;
+    }
+
+    public void verifyEmail() {
         String username = SecurityContextHolder
                 .getContext()
                 .getAuthentication()
                 .getName();
 
-        // Retrieve user from database
         User user = this.userRepository.findByUsername(username)
                 .orElseThrow(() -> new UserNotFoundException(
                         "User not found with username: " + username
                 ));
 
-        // Update email verification status
         user.setEmailVerified(true);
-
-        // Save updated user
         this.userRepository.save(user);
 
         logger.debug("Email verified successfully for user: {}", username);

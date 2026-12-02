@@ -11,7 +11,7 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "\"city\"")
+@Table(name = "city", schema = "public")
 public class City implements Serializable {
 
     private static final long serialVersionUID = 1L;

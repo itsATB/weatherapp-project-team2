@@ -19,7 +19,7 @@ import jakarta.persistence.OneToMany;
 import com.fasterxml.jackson.annotation.JsonProperty.Access;
 
 @Entity
-@Table(name = "\"user\"")
+@Table(name = "user", schema = "public")
 public class User implements Serializable {
 
     private static final long serialVersionUID = 1L;

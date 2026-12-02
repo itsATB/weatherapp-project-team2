@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bptn.weatherapp.jpa.User;
+
+
 import com.bptn.weatherapp.service.UserService;
 
 @CrossOrigin(exposedHeaders = "Authorization")
@@ -54,4 +56,6 @@ public class UserController {
                     .body(e.getMessage());
         }
     }
+
+
 }

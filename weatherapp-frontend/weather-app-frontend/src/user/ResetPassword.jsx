@@ -3,21 +3,31 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import toast from "react-hot-toast";
 import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_MAX_LENGTH,
 } from "../common/constants";
+import { resetPasswordApi } from "../util/ApiUtil";
 
 const ResetPassword = () => {
   const [open, setOpen] = useState(false);
-  const { verificationCode = "" } = useParams();
+  const { verificationCode: verificationToken = "" } = useParams();
   const navigate = useNavigate();
 
-  const onFormSubmit = (values) => {
-    console.info("Password reset form submitted.", {
-      hasVerificationToken: Boolean(verificationCode),
-      hasPassword: Boolean(values.password),
-    });
+  const onFormSubmit = async (values, actions) => {
+    const apiResponse = await resetPasswordApi(
+      verificationToken,
+      values.password,
+    );
+
+    if (apiResponse.status === 1) {
+      toast.success("Your password has been reset.");
+      navigate("/login");
+    } else {
+      actions.resetForm();
+      toast.error(apiResponse.payLoad);
+    }
   };
 
   const toggle = () => {

@@ -44,3 +44,27 @@ export async function signUpApi(
     return response;
   }
 }
+
+export async function resetPasswordApi(token, password) {
+  let response = frameResponse();
+
+  try {
+    const url = "/backend-api/user/reset";
+    const apiResponse = await axios.post(url, null, {
+      params: { newPassword: password },
+      headers: { Authorization: frameToken(token) },
+    });
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1);
+    }
+  } catch (err) {
+    if (err.response) {
+      response = frameResponse(0, err.response.data.message);
+    } else {
+      console.error(err.message);
+    }
+  }
+
+  return response;
+}

@@ -11,6 +11,8 @@ import {
 import { TbWorldLatitude, TbWorldLongitude } from "react-icons/tb";
 
 const DisplayWeatherData = ({ apiResponse }) => {
+  if (!apiResponse) return null;
+
   let iconCode = apiResponse.icon;
   let iconUrl = "http://openweathermap.org/img/w/" + iconCode + ".png";
   return (

@@ -1,7 +1,5 @@
 package com.bptn.weatherapp.controller;
 
-import static org.springframework.http.HttpStatus.OK;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +28,12 @@ public class UserController {
 
     @Autowired
     UserService userService;
+
+    @GetMapping
+    public User getCurrentUser() { 
+        logger.debug("Retrieving the currently authenticated user");
+        return this.userService.getCurrentUser();
+    }
 
     @PostMapping("/signup")
     public User signup(@RequestBody User user) {

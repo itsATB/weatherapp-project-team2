@@ -1,10 +1,10 @@
 import { Route, Routes, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-import Login from "./user/Login";
-import ResetEmailLink from "./user/ResetEmailLink";
-import ResetPassword from "./user/ResetPassword";
-import Signup from "./user/Signup";
-import VerifyEmail from "./user/VerifyEmail";
+import Login from "../user/Login";
+import ResetEmailLink from "../user/ResetEmailLink";
+import ResetPassword from "../user/ResetPassword";
+import Signup from "../user/Signup";
+import VerifyEmail from "../user/VerifyEmail";
 
 const App = () => (
   <>
@@ -21,4 +21,3 @@ const App = () => (
 );
 
 export default App;
-

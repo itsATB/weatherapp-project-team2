@@ -16,8 +16,10 @@ const VerifyEmail = () => {
     const apiResponse = await verifyEmailApi(values.verificationCode);
 
     if (apiResponse.status === 1) {
-      toast.success("Your email has been verified.");
       navigate("/login");
+      toast.success(
+        "Congratulations your email has been successfully verified",
+      );
     } else {
       toast.error(apiResponse.payLoad);
     }

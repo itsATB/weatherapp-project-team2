@@ -43,6 +43,10 @@ public class City implements Serializable {
     @JsonBackReference
     private List<Weather> weathers;
 
+    @OneToMany(mappedBy = "city")
+    @JsonBackReference("favouriteCity-city")
+    private List<FavouriteCity> favouriteCities;
+
     public City() {
 
     }
@@ -109,6 +113,14 @@ public class City implements Serializable {
 
     public void setWeathers(List<Weather> weathers) {
         this.weathers = weathers;
+    }
+
+    public List<FavouriteCity> getFavouriteCities() {
+        return favouriteCities;
+    }
+
+    public void setFavouriteCities(List<FavouriteCity> favouriteCities) {
+        this.favouriteCities = favouriteCities;
     }
 
     @Override

@@ -12,6 +12,31 @@ function frameResponse(
   return { status: reqStatus, payLoad: reqPayLoad };
 }
 
+export async function loginApi(username, password) {
+  try {
+    const url = `${API_BASE_URL}/user/login`;
+    const apiResponse = await axios.post(url, { username, password });
+
+    if (apiResponse.status === 200) {
+      const authorization = apiResponse.headers.authorization;
+      const token = authorization?.replace(/^Bearer\s+/i, "");
+      return frameResponse(1, { ...apiResponse.data, token });
+    }
+
+    return frameResponse();
+  } catch (error) {
+    if (error.response) {
+      const errorData = error.response.data;
+      const errorMessage =
+        typeof errorData === "string" ? errorData : errorData.message;
+      return frameResponse(0, errorMessage);
+    }
+
+    console.error(error.message);
+    return frameResponse();
+  }
+}
+
 export async function signUpApi(
   firstName,
   lastName,

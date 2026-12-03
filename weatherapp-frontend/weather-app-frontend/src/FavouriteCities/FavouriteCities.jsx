@@ -48,7 +48,10 @@ const FavouriteCities = ({ currentUser }) => {
   if (tokenExpired) return <TokenExpirationPage />;
   if (errorMessage) {
     return (
-      <div className="mx-auto max-w-2xl p-8 text-center text-red-700" role="alert">
+      <div
+        className="mx-auto max-w-2xl p-8 text-center text-red-700"
+        role="alert"
+      >
         <p>{errorMessage}</p>
         <button
           type="button"

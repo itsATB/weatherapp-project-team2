@@ -40,7 +40,9 @@ const DisplayFavouriteCity = ({
         onTokenExpired();
       } else {
         setErrorMessage(
-          error.response?.data?.message || error.message || "Unable to delete city.",
+          error.response?.data?.message ||
+            error.message ||
+            "Unable to delete city.",
         );
       }
     } finally {

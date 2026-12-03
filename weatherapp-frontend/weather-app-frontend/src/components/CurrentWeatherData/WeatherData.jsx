@@ -4,6 +4,7 @@ import { toast } from "react-hot-toast";
 import LoadingIndicator from "../LoadingIndicator/LoadingIndicator";
 import DisplayWeatherData from "./DisplayWeatherData";
 import { getWeatherDataApi } from "../../util/ApiUtil";
+import TokenExpirationPage from "../TokenExpirationPage/TokenExpirationPage.jsx";
 
 const WeatherData = ({ currentUser }) => {
   const [data, setData] = useState(null);
@@ -84,7 +85,9 @@ const WeatherData = ({ currentUser }) => {
     setInputValue("");
     e.preventDefault();
   };
-
+  if (tokenExpired) {
+    return <TokenExpirationPage />;
+  }
   return (
     <div className="w-full min-h-screen bg-gradientBg bg-no-repeat bg-cover bg-center flex flex-col items-center justify-center px-4 lg:px-0">
       {errorMsg && (

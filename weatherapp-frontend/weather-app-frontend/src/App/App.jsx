@@ -1,6 +1,5 @@
 import { Route, Routes, Navigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
-import { Toaster } from "react-hot-toast";
 import Login from "../user/Login";
 import ResetEmailLink from "../user/ResetEmailLink";
 import ResetPassword from "../user/ResetPassword";

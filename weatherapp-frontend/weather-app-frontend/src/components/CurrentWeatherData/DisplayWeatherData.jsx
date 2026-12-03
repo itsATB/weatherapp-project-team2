@@ -20,6 +20,9 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
   const [favouriteCities, setFavouriteCities] = useState([]);
   const [isFavourite, setIsFavourite] = useState(false);
   const [addingFavourite, setAddingFavourite] = useState(false);
+  const [loadingFavourites, setLoadingFavourites] = useState(
+    Boolean(currentUser?.token),
+  );
 
   const fetchFavouriteCities = useCallback(async () => {
     if (!currentUser?.token) return [];
@@ -35,11 +38,14 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
     let active = true;
 
     const loadFavouriteCities = async () => {
+      setLoadingFavourites(true);
       try {
         const cities = await fetchFavouriteCities();
         if (active) setFavouriteCities(cities);
       } catch (error) {
         if (active) console.error(error.message);
+      } finally {
+        if (active) setLoadingFavourites(false);
       }
     };
 
@@ -63,7 +69,13 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
 
   const handleAddFavouriteCity = async () => {
     const cityId = apiResponse?.city?.cityId;
-    if (!currentUser?.token || !cityId || isFavourite || addingFavourite) {
+    if (
+      !currentUser?.token ||
+      !cityId ||
+      isFavourite ||
+      addingFavourite ||
+      loadingFavourites
+    ) {
       return;
     }
 
@@ -86,7 +98,7 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
         errorMessage.toLowerCase().includes("maximum number of favourite cities")
       ) {
         toast.error(
-          `FavouriteCities Max Reached, cities found: ${favouriteCities.length}`,
+          `Favourite cities limit reached (${favouriteCities.length}).`,
         );
       } else {
         console.error(error.message);
@@ -108,7 +120,10 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
           <div className="flex items-center gap-x-5">
             {/* icon */}
             <div className="text-[87px]">
-              <img src={iconUrl} alt={apiResponse.description || "Weather"} />
+              <img
+                src={iconUrl}
+                alt={apiResponse.description || "Weather"}
+              />
             </div>
             <div>
               {/* city name, country code */}
@@ -124,7 +139,9 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
             <button
               type="button"
               onClick={handleAddFavouriteCity}
-              disabled={isFavourite || addingFavourite}
+              disabled={
+                isFavourite || addingFavourite || loadingFavourites
+              }
               aria-label={
                 isFavourite
                   ? "City is already in favourites"

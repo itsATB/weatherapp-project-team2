@@ -44,7 +44,7 @@ const Header = (props) => {
               className="block mt-4 lg:inline-block lg:mt-0 font-bold text-purple-900 hover:text-black  text-lg py-2 px-4 lg:-ml-2"
               to="/currentWeatherData"
             >
-              Current Weather Data
+              Live Weather Data
             </Link>
             <Link
               className="block mt-4 lg:inline-block lg:mt-0 font-bold text-purple-900 hover:text-black  text-lg py-2 px-4 lg:-ml-2"

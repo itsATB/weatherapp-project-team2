@@ -1,7 +1,9 @@
 const NoFavouriteCityPresent = () => (
   <div className="flex min-h-[60vh] items-center justify-center px-4 py-10">
     <div className="w-full max-w-xl rounded-3xl bg-black/20 p-8 text-center text-purple-900 shadow-xl backdrop-blur-[80px]">
-      <h2 className="mb-5 text-xl font-semibold">We&apos;re happy you&apos;re here.</h2>
+      <h2 className="mb-5 text-xl font-semibold">
+        We&apos;re happy you&apos;re here.
+      </h2>
       <svg
         className="mx-auto mb-8 h-72 w-72 max-w-full"
         viewBox="0 0 240 200"

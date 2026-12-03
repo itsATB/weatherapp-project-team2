@@ -68,3 +68,28 @@ export async function resetPasswordApi(token, password) {
 
   return response;
 }
+
+export async function verifyEmailApi(token) {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/user/verify/email`;
+    const headers = { Authorization: frameToken(token) };
+    const apiResponse = await axios.get(url, { headers });
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1, apiResponse.data);
+    }
+  } catch (error) {
+    if (error.response) {
+      const errorData = error.response.data;
+      const errorMessage =
+        typeof errorData === "string" ? errorData : errorData.message;
+      response = frameResponse(0, errorMessage);
+    } else {
+      console.error(error.message);
+    }
+  } finally {
+    return response;
+  }
+}

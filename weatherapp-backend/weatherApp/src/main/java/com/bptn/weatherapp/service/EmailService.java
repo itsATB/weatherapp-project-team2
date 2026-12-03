@@ -74,6 +74,10 @@ public class EmailService {
             );
 
             context.setVariable("token", token);
+            context.setVariable(
+                    "verificationUrl",
+                    this.provider.getClientUrl() + "/verify/" + token
+            );
 
             // Process HTML email template
             String process = this.templateEngine.process(templateName, context);

@@ -2,7 +2,7 @@ import axios from "axios";
 import { API_BASE_URL } from "../common/constants";
 
 function frameToken(token) {
-  return `Bearer ${token}`;
+  return token.startsWith("Bearer ") ? token : `Bearer ${token}`;
 }
 
 function frameResponse(
@@ -43,6 +43,33 @@ export async function signUpApi(
   } finally {
     return response;
   }
+}
+
+export async function loginApi(username, password) {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/user/login`;
+    const apiResponse = await axios.post(url, { username, password });
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1, {
+        token: apiResponse.headers.authorization,
+        username: apiResponse.data.username,
+      });
+    }
+  } catch (error) {
+    if (error.response) {
+      const errorData = error.response.data;
+      const errorMessage =
+        typeof errorData === "string" ? errorData : errorData.message;
+      response = frameResponse(0, errorMessage);
+    } else {
+      console.error(error.message);
+    }
+  }
+
+  return response;
 }
 
 export async function resetEmailLinkApi(emailId) {

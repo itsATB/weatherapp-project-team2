@@ -114,6 +114,17 @@ public class UserService {
         return isEmailVerified(authenticatedUser);
     }
 
+    public User getCurrentUser() {
+        String username = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        return this.userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "User not found with username: " + username
+                ));
+    }
+
     public HttpHeaders generateJwtHeader(String username) {
         HttpHeaders headers = new HttpHeaders();
 

@@ -12,31 +12,6 @@ function frameResponse(
   return { status: reqStatus, payLoad: reqPayLoad };
 }
 
-export async function loginApi(username, password) {
-  try {
-    const url = `${API_BASE_URL}/user/login`;
-    const apiResponse = await axios.post(url, { username, password });
-
-    if (apiResponse.status === 200) {
-      const authorization = apiResponse.headers.authorization;
-      const token = authorization?.replace(/^Bearer\s+/i, "");
-      return frameResponse(1, { ...apiResponse.data, token });
-    }
-
-    return frameResponse();
-  } catch (error) {
-    if (error.response) {
-      const errorData = error.response.data;
-      const errorMessage =
-        typeof errorData === "string" ? errorData : errorData.message;
-      return frameResponse(0, errorMessage);
-    }
-
-    console.error(error.message);
-    return frameResponse();
-  }
-}
-
 export async function signUpApi(
   firstName,
   lastName,
@@ -65,6 +40,26 @@ export async function signUpApi(
       response = frameResponse(0, error.response.data.message);
     }
     console.error(error.message);
+  } finally {
+    return response;
+  }
+}
+
+export async function resetEmailLinkApi(emailId) {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/user/reset/${emailId}`;
+    const apiResponse = await axios.get(url);
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1);
+    }
+  } catch (err) {
+    if (err.response) {
+      response = frameResponse(0, err.response.data.message);
+    }
+    console.error(err.message);
   } finally {
     return response;
   }

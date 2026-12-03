@@ -19,6 +19,8 @@
     <p>
         <a th:href="${verificationUrl}">Verify your email</a>
     </p>
+    <p>If the button does not work, copy and paste this verification link into your browser:</p>
+    <p><a th:href="${verificationUrl}" th:text="${verificationUrl}"></a></p>
     <p>This link is valid for 24 hours.</p>
     <p>If you did not sign up for the WeatherApp, ignore this email.</p>
     <p>Need help or have questions?</p>

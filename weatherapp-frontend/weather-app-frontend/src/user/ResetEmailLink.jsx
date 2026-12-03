@@ -1,78 +1,92 @@
 import React from "react";
-import { Formik, Form, Field } from "formik";
+import { Formik, Form, Field, ErrorMessage } from "formik";
+import * as Yup from "yup";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
-import { resetEmailLinkApi } from "../util/ApiUtil";
+import { EMAIL_MAX_LENGTH } from "../common/constants";
 
 const ResetEmailLink = () => {
-  const onFormSubmit = async (values, actions) => {
-    const apiResponse = await resetEmailLinkApi(values.email);
-
-    if (apiResponse.status === 1) {
-      toast(
-        "You will receive a password reset email, if user with that email exists",
-      );
-      actions.resetForm();
-    } else {
-      toast(apiResponse.payLoad);
-    }
+  const onFormSubmit = async (values) => {
+    console.log(values);
+    toast("Email Id is displayed on console.log");
   };
 
+  const ResetEmailSchema = Yup.object().shape({
+    email: Yup.string()
+      .email("Looks like this is not an email")
+      .matches(/[^@ ]+@[^@ ]+\.[^@ ]+/, "Email is not valid")
+      .max(EMAIL_MAX_LENGTH, "Email is too long")
+      .required("Email cannot be empty"),
+  });
   return (
-    <Formik initialValues={{ email: "" }} onSubmit={onFormSubmit}>
-      <div className="flex min-h-screen flex-col items-center px-4 pt-6 sm:justify-center sm:pt-0">
-        <div className="flex flex-col items-center">
+    <Formik
+      initialValues={{
+        email: "",
+      }}
+      validationSchema={ResetEmailSchema}
+      onSubmit={onFormSubmit}
+    >
+      <div className="flex flex-col items-center min-h-screen pt-6 sm:justify-center sm:pt-0 b">
+        <div>
           <img
             alt=""
-            className="h-12 w-12"
+            className="h-20 w-20"
             src="https://cdn-icons-png.flaticon.com/512/4052/4052984.png"
           />
-          <h1 className="text-center text-2xl font-bold text-purple-800">
+          <h3 className="text-4xl font-bold text-purple-800">
             Forgot Password?
-          </h1>
+          </h3>
         </div>
-
-        <div className="mt-4 w-full max-w-sm overflow-hidden rounded-lg bg-white px-4 py-4 shadow-md">
+        <div className="w-full px-6 py-4 mt-6 overflow-hidden bg-white shadow-md sm:max-w-lg sm:rounded-lg">
           <Form>
-            <div className="mt-2">
+            <div className="mt-4">
               <label
-                className="mb-2 block text-left text-sm text-purple-700"
-                htmlFor="email"
+                className="block text-purple-700 text-md mb-2 text-left"
+                htmlFor="reset-email"
               >
                 Enter your email
               </label>
-              <Field
-                id="email"
-                name="email"
-                type="email"
-                placeholder="Enter Email"
-                required
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-              />
+              <div className="flex flex-col items-start">
+                <Field
+                  type="text"
+                  id="reset-email"
+                  name="email"
+                  placeholder="Enter Email"
+                  className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+                />
+
+                <div className="text-red-600 text-xs italic">
+                  {" "}
+                  <ErrorMessage name="email" />
+                </div>
+              </div>
             </div>
 
-            <div className="mt-3 flex items-center">
+            <div className="flex items-center mt-4">
               <button
                 type="submit"
-                className="w-full rounded-md bg-purple-700 px-4 py-2 tracking-wide text-white transition-colors duration-200 hover:bg-purple-600 focus:bg-purple-600 focus:outline-none"
+                className="w-full px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-purple-700 rounded-md hover:bg-purple-600 focus:outline-none focus:bg-purple-600"
               >
                 Send Password Reset Link
               </button>
             </div>
           </Form>
-
-          <p className="mt-3 text-sm text-gray-800">
-            Don&apos;t have an account?{" "}
-            <Link to="/signup" className="text-purple-600 hover:underline">
-              Sign up
-            </Link>
-          </p>
-          <p className="mt-3 text-sm text-gray-800">
+          <div className="mt-4 text-grey-600">
+            Don't have an account?{" "}
+            <span>
+              <Link to="/signup" className="text-purple-600 hover:underline">
+                Sign up
+              </Link>
+            </span>
+          </div>
+          <div className="mt-4 text-grey-600">
             Already have an account?{" "}
-            <Link to="/login" className="text-purple-600 hover:underline">
-              Log in
-            </Link>
-          </p>
+            <span>
+              <Link to="/login" className="text-purple-600 hover:underline">
+                Log in
+              </Link>
+            </span>
+          </div>
         </div>
       </div>
     </Formik>

@@ -1,6 +1,5 @@
 import { Route, Routes, Navigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
-import { Toaster } from "react-hot-toast";
 import Login from "../user/Login";
 import ResetEmailLink from "../user/ResetEmailLink";
 import ResetPassword from "../user/ResetPassword";
@@ -9,6 +8,7 @@ import VerifyEmail from "../user/VerifyEmail";
 import LoadingIndicator from "../components/LoadingIndicator/LoadingIndicator";
 import WeatherData from "../components/CurrentWeatherData/WeatherData";
 import HistoryWeatherData from "../components/HistoryWeatherData/HistoryWeatherData";
+import FavouriteCities from "../FavouriteCities/FavouriteCities";
 import WelcomePage from "../components/WelcomePage/WelcomePage";
 import { AppContext } from "../Context/applicationContext";
 import Header from "../components/Header/Header";
@@ -69,6 +69,15 @@ const App = () => {
           element={
             <Header>
               <HistoryWeatherData currentUser={currentUser} />
+            </Header>
+          }
+        />
+        <Route
+          exact
+          path="/favouriteCities"
+          element={
+            <Header>
+              <FavouriteCities currentUser={currentUser} />
             </Header>
           }
         />

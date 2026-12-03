@@ -166,3 +166,39 @@ export const getWeatherDataApi = async (token, location, save) => {
   const headers = { Authorization: frameToken(token) };
   return axios.get(url, { headers });
 };
+
+export const getFavouriteCitiesApi = async (token) => {
+  try {
+    const url = `${API_BASE_URL}/favouriteCities`;
+    const headers = { Authorization: frameToken(token) };
+    const apiResponse = await axios.get(url, { headers });
+    return apiResponse.data;
+  } catch (error) {
+    console.error(error.message);
+    throw error;
+  }
+};
+
+export const deleteFavouriteCityApi = async (token, favouriteCityId) => {
+  try {
+    const url = `${API_BASE_URL}/favouriteCities/${favouriteCityId}`;
+    const headers = { Authorization: frameToken(token) };
+    const apiResponse = await axios.delete(url, { headers });
+    return apiResponse.data;
+  } catch (error) {
+    console.error(error.message);
+    throw error;
+  }
+};
+
+export const createFavouriteCityApi = async (token, cityId) => {
+  try {
+    const url = `${API_BASE_URL}/favouriteCities/${cityId}`;
+    const headers = { Authorization: frameToken(token) };
+    const apiResponse = await axios.post(url, null, { headers });
+    return apiResponse.data;
+  } catch (error) {
+    console.error(error.message);
+    throw error;
+  }
+};

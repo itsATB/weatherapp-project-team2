@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import BPTN from "../images/BPTN.png";
 import toast from "react-hot-toast";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { AppContext } from "../Context/applicationContext";
+import { loginApi } from "../util/ApiUtil";
 //Eye icon to display or hide password
 import { AiFillEyeInvisible, AiFillEye } from "react-icons/ai";
 
@@ -16,9 +18,21 @@ import {
 
 const Login = () => {
   const [open, setOpen] = useState(false);
-  const onFormSubmit = async (values) => {
-    console.log(values);
-    toast("Login successful.Check console.log for values");
+  const appContext = useContext(AppContext);
+  const navigate = useNavigate();
+
+  const onFormSubmit = async (values, actions) => {
+    const apiResponse = await loginApi(values.username, values.password);
+    const payLoad = apiResponse.payLoad;
+
+    if (apiResponse.status === 1) {
+      appContext.setSession(payLoad);
+      navigate("/");
+      toast("Login successful");
+    } else {
+      actions.resetForm();
+      toast(apiResponse.payLoad);
+    }
   };
 
   // handle toggle for Eye icon

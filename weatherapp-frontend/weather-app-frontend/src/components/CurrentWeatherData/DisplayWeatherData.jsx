@@ -23,6 +23,9 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
   const [briefing, setBriefing] = useState(null);
   const [briefingLoading, setBriefingLoading] = useState(false);
   const [briefingError, setBriefingError] = useState("");
+  const [weatherFact, setWeatherFact] = useState("");
+  const [weatherFactLoading, setWeatherFactLoading] = useState(false);
+  const [weatherFactError, setWeatherFactError] = useState("");
   const [loadingFavourites, setLoadingFavourites] = useState(
     Boolean(currentUser?.token),
   );
@@ -188,6 +191,72 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
       );
     } finally {
       setBriefingLoading(false);
+    }
+  };
+
+  const handleGenerateWeatherFact = async () => {
+    const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
+    if (!apiKey) {
+      setWeatherFactError(
+        "OpenAI API key is missing. Add VITE_OPENAI_API_KEY to .env.local and restart the frontend.",
+      );
+      return;
+    }
+
+    setWeatherFactLoading(true);
+    setWeatherFactError("");
+    setWeatherFact("");
+
+    try {
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          messages: [
+            {
+              role: "system",
+              content:
+                "Share one short, interesting, scientifically accurate fact related to the supplied current weather. Keep it to one or two sentences and do not invent measurements or claim a forecast that is not provided.",
+            },
+            {
+              role: "user",
+              content: JSON.stringify({
+                city: `${apiResponse.city.name}, ${apiResponse.city.country.countryCode}`,
+                temperatureCelsius: apiResponse.temp,
+                feelsLikeCelsius: apiResponse.feelsLike,
+                conditions: apiResponse.description,
+                humidityPercent: apiResponse.humidity,
+                windSpeedMetersPerSecond: apiResponse.windSpeed,
+                cloudinessPercent: apiResponse.cloudsAll,
+                visibilityMeters: apiResponse.visibility,
+              }),
+            },
+          ],
+        }),
+      });
+
+      const responseData = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          responseData.error?.message ||
+            `OpenAI request failed with status ${response.status}.`,
+        );
+      }
+
+      const content = responseData.choices?.[0]?.message?.content;
+      if (typeof content !== "string" || !content.trim()) {
+        throw new Error("OpenAI returned an empty weather fact.");
+      }
+
+      setWeatherFact(content.trim());
+    } catch (error) {
+      setWeatherFactError(error.message || "Unable to generate a weather fact.");
+    } finally {
+      setWeatherFactLoading(false);
     }
   };
 
@@ -474,6 +543,40 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
               {briefing.tip}
             </p>
           </div>
+        )}
+      </section>
+      <section
+        aria-labelledby="weather-fact-title"
+        className="max-w-[500px] mx-auto mt-4 rounded-xl bg-black/30 p-5 text-white backdrop-blur"
+      >
+        <h2 id="weather-fact-title" className="text-xl font-semibold">
+          Weather Fact
+        </h2>
+        <p className="mt-1 text-sm text-white/80">
+          Discover a fact related to the current weather in {apiResponse.city.name}.
+        </p>
+        <button
+          type="button"
+          onClick={handleGenerateWeatherFact}
+          disabled={weatherFactLoading}
+          className="mt-4 rounded-lg bg-purple-700 px-4 py-2 font-medium transition hover:bg-purple-600 disabled:cursor-wait disabled:opacity-70"
+        >
+          {weatherFactLoading ? "Finding a fact..." : "Get a weather fact"}
+        </button>
+        {weatherFactLoading && (
+          <p role="status" className="mt-3 text-sm">
+            Finding a weather fact...
+          </p>
+        )}
+        {weatherFactError && (
+          <p role="alert" className="mt-3 text-sm text-red-200">
+            {weatherFactError}
+          </p>
+        )}
+        {weatherFact && (
+          <p aria-live="polite" className="mt-4">
+            {weatherFact}
+          </p>
         )}
       </section>
     </div>

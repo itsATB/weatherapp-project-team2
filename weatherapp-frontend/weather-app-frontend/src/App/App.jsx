@@ -52,6 +52,7 @@ const App = () => {
   } else {
     return (
       <Routes>
+        <Route exact path="/resetEmailLink" element={<ResetEmailLink />} />
         <Route path="*" element={<Navigate to="/" replace />} />
         <Route
           exact

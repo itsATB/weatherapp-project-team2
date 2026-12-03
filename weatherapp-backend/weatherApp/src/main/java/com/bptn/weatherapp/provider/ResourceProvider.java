@@ -58,6 +58,9 @@ public class ResourceProvider {
     @Value("${h2.server.params}")
     private String[] h2ServerParams;
 
+    @Value("${max.favourite.cities}")
+    private int maxFavouriteCities;
+
     public String getJwtSecret() {
         return jwtSecret;
     }
@@ -120,5 +123,9 @@ public class ResourceProvider {
 
     public String[] getH2ServerParams() {
         return h2ServerParams;
+    }
+
+    public int getMaxFavouriteCities() {
+        return maxFavouriteCities;
     }
 }

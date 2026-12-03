@@ -38,3 +38,6 @@ h2.server:
     -tcpAllowOthers, 
     -tcpPort, 
     9091
+
+# Maximum number of favourite cities per user
+max.favourite.cities: 8

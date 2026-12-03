@@ -2,6 +2,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
+import { verifyEmailApi } from "../util/ApiUtil";
 
 const emailVerificationSchema = Yup.object({
   verificationCode: Yup.string().required("Verification code is required"),
@@ -11,9 +12,17 @@ const VerifyEmail = () => {
   const { verificationCode = "" } = useParams();
   const navigate = useNavigate();
 
-  const onFormSubmit = (values) => {
-    console.log("Verification code:", values.verificationCode);
-    toast.success("Verification code is present in the console.");
+  const onFormSubmit = async (values) => {
+    const apiResponse = await verifyEmailApi(values.verificationCode);
+
+    if (apiResponse.status === 1) {
+      navigate("/login");
+      toast.success(
+        "Congratulations your email has been successfully verified",
+      );
+    } else {
+      toast.error(apiResponse.payLoad);
+    }
   };
 
   return (

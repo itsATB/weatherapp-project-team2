@@ -45,15 +45,65 @@ export async function signUpApi(
   }
 }
 
-//login API from the backend
+export async function resetPasswordApi(token, password) {
+  let response = frameResponse();
+
+  try {
+    const url = "/backend-api/user/reset";
+    const apiResponse = await axios.post(url, null, {
+      params: { newPassword: password },
+      headers: { Authorization: frameToken(token) },
+    });
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1);
+    }
+  } catch (err) {
+    if (err.response) {
+      response = frameResponse(0, err.response.data.message);
+    } else {
+      console.error(err.message);
+    }
+  }
+
+  return response;
+}
+
+export async function verifyEmailApi(token) {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/user/verify/email`;
+    const headers = { Authorization: frameToken(token) };
+    const apiResponse = await axios.get(url, { headers });
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1, apiResponse.data);
+    }
+  } catch (error) {
+    if (error.response) {
+      const errorData = error.response.data;
+      const errorMessage =
+        typeof errorData === "string" ? errorData : errorData.message;
+      response = frameResponse(0, errorMessage);
+    } else {
+      console.error(error.message);
+    }
+  } finally {
+    return response;
+  }
+}
+
 export const loginApi = async (username, password) => {
   let response = frameResponse();
+
   try {
     const url = `${API_BASE_URL}/user/login`;
     const apiResponse = await axios.post(url, { username, password });
+
     if (apiResponse.status === 200) {
       const payLoad = {
-        token: apiResponse.headers.authorization, // the authorization token is present in response headers
+        token: apiResponse.headers.authorization,
         username: apiResponse.data.username,
       };
       response = frameResponse(1, payLoad);

@@ -17,10 +17,7 @@
 <div>
     <p>Click the following link to confirm your email and finish signing up for the WeatherApp:</p>
     <p>
-        <a th:href="${client} + '/' + ${param} + '/' + ${token}"
-           th:text="${client} + '/' + ${param} + '/' + ${token}">
-            Verify your email
-        </a>
+        <a th:href="${verificationUrl}">Verify your email</a>
     </p>
     <p>This link is valid for 24 hours.</p>
     <p>If you did not sign up for the WeatherApp, ignore this email.</p>

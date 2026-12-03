@@ -1,4 +1,13 @@
 @import "tailwindcss";
+
+.bg-gradientBg {
+  background-image: url(/src/images/sky.jpg);
+}
+
+.h-500 {
+  height: 500px;
+}
+
 body {
   background-image: url(/src/images/sky.jpg);
   background-size: cover;

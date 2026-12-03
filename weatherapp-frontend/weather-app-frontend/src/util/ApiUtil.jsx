@@ -140,12 +140,47 @@ export async function verifyEmailApi(token) {
     return response;
   }
 }
+export async function loginApi(username, password) {
+  try {
+    const url = `${API_BASE_URL}/user/login`;
+    const apiResponse = await axios.post(url, { username, password });
 
-export const getWeatherDataApi = async (token, location, save) => {
-  const url = `${API_BASE_URL}/weathers/${location}/${save}`;
-  const headers = {
-    headers: { Authorization: frameToken(token) },
-  };
-  const apiResponse = await axios.get(url, headers);
-  return apiResponse;
+    if (apiResponse.status === 200) {
+      const authorization = apiResponse.headers.authorization;
+      const token = authorization?.replace(/^Bearer\s+/i, "");
+      return frameResponse(1, { ...apiResponse.data, token });
+    }
+
+    return frameResponse();
+  } catch (error) {
+    if (error.response) {
+      const errorData = error.response.data;
+      const errorMessage =
+        typeof errorData === "string" ? errorData : errorData.message;
+      return frameResponse(0, errorMessage);
+    }
+
+    console.error(error.message);
+    return frameResponse();
+  }
+}
+export const getHistoryWeatherDataApi = async (token) => {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/weathers`;
+    const headers = { Authorization: frameToken(token) };
+    const apiResponse = await axios.get(url, { headers });
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1, apiResponse.data);
+    }
+  } catch (error) {
+    if (error.response) {
+      response = frameResponse(0, error.response.data?.message);
+    }
+    console.log(error.message);
+  }
+
+  return response;
 };

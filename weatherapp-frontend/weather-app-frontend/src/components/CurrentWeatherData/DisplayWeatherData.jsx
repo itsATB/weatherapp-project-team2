@@ -1,157 +1,225 @@
+import React from "react";
+import { BsEye, BsWater, BsThermometer, BsWind } from "react-icons/bs";
 import {
-  WiBarometer,
-  WiCloud,
-  WiDaySunny,
-  WiDirectionUp,
-  WiHumidity,
-  WiStrongWind,
+  WiCelsius,
   WiSunrise,
   WiSunset,
-  WiThermometer,
+  WiWindDeg,
+  WiBarometer,
+  WiDegrees,
 } from "react-icons/wi";
-
-const formatDateTime = (value) => {
-  if (!value) return "--";
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-
-  const pad = (part) => String(part).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
-    date.getDate(),
-  )} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(
-    date.getSeconds(),
-  )}`;
-};
-
-const formatTime = (value) => {
-  if (!value) return "--";
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-
-  return date.toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-};
-
-const WeatherMetric = ({ icon: Icon, label, value }) => (
-  <div className="flex min-w-0 items-center gap-2 text-xs sm:text-sm">
-    <Icon className="shrink-0 text-lg" />
-    <span className="whitespace-nowrap">{label}</span>
-    <span className="whitespace-nowrap">{value ?? "--"}</span>
-  </div>
-);
+import { TbWorldLatitude, TbWorldLongitude } from "react-icons/tb";
 
 const DisplayWeatherData = ({ apiResponse }) => {
-  if (!apiResponse) return null;
-
-  const city = apiResponse.city ?? {};
-  const countryCode = city.country?.countryCode;
-  const visibility =
-    apiResponse.visibility == null
-      ? "--"
-      : `${(apiResponse.visibility / 1000).toFixed(0)} km`;
-
+  let iconCode = apiResponse.icon;
+  let iconUrl = "http://openweathermap.org/img/w/" + iconCode + ".png";
   return (
-    <div className="mx-auto flex min-h-[500px] w-full max-w-[470px] flex-col rounded-[24px] bg-black/20 p-5 text-purple-900 sm:p-7">
-      <div className="flex items-center gap-3">
-        {apiResponse.icon ? (
-          <img
-            alt={apiResponse.description || "Weather"}
-            className="h-8 w-8"
-            src={`https://openweathermap.org/img/wn/${apiResponse.icon}.png`}
-          />
-        ) : (
-          <WiDaySunny className="text-3xl" />
-        )}
-        <div>
-          <h2 className="text-lg font-medium">
-            {city.name}
-            {countryCode ? `, ${countryCode}` : ""}
-          </h2>
-          <p className="text-xs">
-            Last Updated: {formatDateTime(apiResponse.updatedOn)}
-          </p>
+    <div>
+      {
+        <div className="flex items-center gap-x-5">
+          {/* icon */}
+          <div className="text-[87px]">
+            <img src={iconUrl} />
+          </div>
+          <div>
+            {/* city name, country code */}
+            <div className="text-2xl font-semibold">
+              {apiResponse.city.name}, {apiResponse.city.country.countryCode}
+            </div>
+            {/* date */}
+            <div>Last Updated: {apiResponse.updatedOn}</div>
+          </div>
         </div>
-      </div>
-
-      <div className="my-8 flex flex-col items-center text-center">
-        <div className="flex items-start">
-          <span className="text-7xl font-light leading-none sm:text-8xl">
-            {Math.round(Number(apiResponse.temp))}
-          </span>
-          <span className="mt-2 text-xs">°C</span>
+      }
+      {
+        <div className="my-20">
+          <div className="flex justify-center items-center">
+            {/* temp */}
+            <div className="text-[144px] leading-none font-light">
+              {parseInt(apiResponse.temp)}
+            </div>
+            {/* celsius icon */}
+            <div className="text-6xl">
+              <WiCelsius />
+            </div>
+          </div>
+          {/* weather description */}
+          <div className="capitalize text-center">
+            {apiResponse.description}
+            <br />
+            {/* weather cloudiness */}
+            Cloudiness {apiResponse.cloudsAll} %
+          </div>
         </div>
-        <p className="mt-2 text-sm capitalize">{apiResponse.description}</p>
-        <p className="text-xs">Cloudiness {apiResponse.cloudsAll ?? "--"} %</p>
-      </div>
-
-      <div className="mt-auto grid grid-cols-2 justify-items-center gap-x-3 gap-y-4">
-        <WeatherMetric
-          icon={WiDirectionUp}
-          label="Latitude"
-          value={city.latitude}
-        />
-        <WeatherMetric
-          icon={WiDirectionUp}
-          label="Longitude"
-          value={city.longitude}
-        />
-        <WeatherMetric icon={WiCloud} label="Visibility" value={visibility} />
-        <WeatherMetric
-          icon={WiThermometer}
-          label="Feels like"
-          value={`${Math.round(Number(apiResponse.feelsLike))} °C`}
-        />
-        <WeatherMetric
-          icon={WiHumidity}
-          label="Humidity"
-          value={`${apiResponse.humidity ?? "--"} %`}
-        />
-        <WeatherMetric
-          icon={WiStrongWind}
-          label="Wind Speed"
-          value={`${apiResponse.windSpeed ?? "--"} m/s`}
-        />
-        <WeatherMetric
-          icon={WiThermometer}
-          label="Min Temp"
-          value={`${Math.round(Number(apiResponse.tempMin))} °C`}
-        />
-        <WeatherMetric
-          icon={WiThermometer}
-          label="Max Temp"
-          value={`${Math.round(Number(apiResponse.tempMax))} °C`}
-        />
-        <WeatherMetric
-          icon={WiSunrise}
-          label="Sunrise"
-          value={formatTime(apiResponse.sunrise)}
-        />
-        <WeatherMetric
-          icon={WiSunset}
-          label="Sunset"
-          value={formatTime(apiResponse.sunset)}
-        />
-        <WeatherMetric
-          icon={WiDirectionUp}
-          label="Wind Direction"
-          value={apiResponse.windDirection ?? "--"}
-        />
-        <WeatherMetric
-          icon={WiBarometer}
-          label="Pressure"
-          value={`${apiResponse.pressure ?? "--"} hPa`}
-        />
-        <WeatherMetric
-          icon={WiCloud}
-          label="Clouds"
-          value={`${apiResponse.cloudsAll ?? "--"} %`}
-        />
-      </div>
+      }
+      {
+        <div className="max-w-[378px] mx-auto flex flex-col gap-y-6">
+          <div className="flex justify-between">
+            <div className="flex items-center gap-x-2">
+              {/* latitude icon */}
+              <div className="text-[20px]">
+                <TbWorldLatitude />
+              </div>
+              <div>
+                {/* Latitude */}
+                Latitude{" "}
+                <span className="ml-2">{apiResponse.city.latitude} </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-x-2">
+              {/* longitude icon */}
+              <div className="text-[20px]">
+                <TbWorldLongitude />
+              </div>
+              <div className="flex">
+                {/* Longitude */}
+                Longitude{" "}
+                <span className="ml-2">{apiResponse.city.longitude}</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-between">
+            <div className="flex items-center gap-x-2">
+              {/* Visibility icon */}
+              <div className="text-[20px]">
+                <BsEye />
+              </div>
+              <div>
+                {/* Visibility */}
+                Visibility{" "}
+                <span className="ml-2">{apiResponse.visibility / 1000} km</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-x-2">
+              {/* icon */}
+              <div className="text-[20px]">
+                <BsThermometer />
+              </div>
+              <div className="flex">
+                {/* Feels Like */}
+                Feels like
+                <div className="flex ml-2 text-3xl">
+                  {parseInt(apiResponse.feelsLike)}
+                  <WiCelsius />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-between">
+            <div className="flex items-center gap-x-2">
+              {/* icon */}
+              <div className="text-[20px]">
+                <BsWater />
+              </div>
+              <div>
+                {/* Humidity */}
+                Humidity
+                <span className="ml-2">{apiResponse.humidity} %</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-x-2">
+              {/* icon */}
+              <div className="text-[20px]">
+                <BsWind />
+              </div>
+              <div>
+                {/* Wind Speed*/}
+                Wind Speed{" "}
+                <span className="ml-2">{apiResponse.windSpeed} m/s</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-between">
+            <div className="flex items-center gap-x-2">
+              {/* icon */}
+              <div className="text-[20px]">
+                <BsThermometer />
+              </div>
+              <div className="flex">
+                {/* Min Temp */}
+                Min Temp
+                <div className="flex ml-2 text-3xl">
+                  {parseInt(apiResponse.tempMin)}
+                  <WiCelsius />
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-x-2">
+              {/* icon */}
+              <div className="text-[20px]">
+                <BsThermometer />
+              </div>
+              <div className="flex">
+                {/* Max Temp */}
+                Max Temp
+                <div className="flex ml-2 text-3xl">
+                  {parseInt(apiResponse.tempMax)}
+                  <WiCelsius />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-between">
+            <div className="flex items-center gap-x-2">
+              {/* icon */}
+              <div className="text-[20px]">
+                <WiSunrise />
+              </div>
+              <div className="flex">
+                {/* Sunrise*/}
+                Sunrise
+                <div className="flex ml-2 text-1xl">
+                  {new Date(apiResponse.sunrise).toLocaleTimeString()}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-x-2">
+              {/* icon */}
+              <div className="text-[20px]">
+                <WiSunset />
+              </div>
+              <div className="flex">
+                {/* Sunset */}
+                Sunset
+                <div className="flex ml-2 text-1xl">
+                  {new Date(apiResponse.sunset).toLocaleTimeString()}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-between">
+            <div className="flex items-center gap-x-2">
+              {/* icon */}
+              <div className="text-[20px]">
+                <WiWindDeg />
+              </div>
+              <div className="flex">
+                {/* Wind direction */}
+                Wind Direction
+                <div className="flex ml-2 text-1xl">
+                  {apiResponse.windDirection}
+                  <div className="text-3xl">
+                    <WiDegrees />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-x-2">
+              {/* icon */}
+              <div className="text-[20px]">
+                <WiBarometer />
+              </div>
+              <div className="flex">
+                {/* Pressure */}
+                Pressure
+                <div className="flex ml-2 text-1xl">
+                  {apiResponse.pressure} hPa
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
     </div>
   );
 };

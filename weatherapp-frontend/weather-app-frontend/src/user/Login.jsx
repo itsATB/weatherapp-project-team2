@@ -27,6 +27,7 @@ const Login = () => {
     if (apiResponse.status === 1) {
       appContext.setSession(payLoad);
       console.log({ username: payLoad.username });
+      navigate("/");
       toast("Login successful");
     } else {
       actions.resetForm();

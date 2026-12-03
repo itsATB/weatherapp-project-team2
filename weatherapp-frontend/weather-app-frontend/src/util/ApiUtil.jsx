@@ -137,3 +137,23 @@ export async function loginApi(username, password) {
     return frameResponse();
   }
 }
+export const getHistoryWeatherDataApi = async (token) => {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/weathers`;
+    const headers = { Authorization: frameToken(token) };
+    const apiResponse = await axios.get(url, { headers });
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1, apiResponse.data);
+    }
+  } catch (error) {
+    if (error.response) {
+      response = frameResponse(0, error.response.data?.message);
+    }
+    console.log(error.message);
+  }
+
+  return response;
+};

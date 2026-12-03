@@ -113,3 +113,14 @@ export async function verifyEmailApi(token) {
     return response;
   }
 }
+
+export const getWeatherDataApi = async (token, location, save) => {
+  const url = `${API_BASE_URL}/weathers/${location}/${save}`;
+  const headers = {
+    headers: {
+      Authorization: frameToken(token),
+    },
+  };
+  const apiResponse = await axios.get(url, headers);
+  return apiResponse;
+};

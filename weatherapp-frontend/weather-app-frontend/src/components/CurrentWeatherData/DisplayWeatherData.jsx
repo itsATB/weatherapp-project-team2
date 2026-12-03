@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { BsEye, BsWater, BsThermometer, BsWind } from "react-icons/bs";
+import { FaRegStar, FaStar } from "react-icons/fa";
+import { toast } from "react-hot-toast";
 import {
   WiCelsius,
   WiSunrise,
@@ -9,8 +11,92 @@ import {
   WiDegrees,
 } from "react-icons/wi";
 import { TbWorldLatitude, TbWorldLongitude } from "react-icons/tb";
+import {
+  createFavouriteCityApi,
+  getFavouriteCitiesApi,
+} from "../../util/ApiUtil";
 
-const DisplayWeatherData = ({ apiResponse }) => {
+const DisplayWeatherData = ({ apiResponse, currentUser }) => {
+  const [favouriteCities, setFavouriteCities] = useState([]);
+  const [isFavourite, setIsFavourite] = useState(false);
+  const [addingFavourite, setAddingFavourite] = useState(false);
+
+  const fetchFavouriteCities = useCallback(async () => {
+    if (!currentUser?.token) return [];
+
+    const response = await getFavouriteCitiesApi(currentUser.token);
+    if (!Array.isArray(response?.favouriteCities)) {
+      throw new Error("The favourite cities response was invalid.");
+    }
+    return response.favouriteCities;
+  }, [currentUser?.token]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadFavouriteCities = async () => {
+      try {
+        const cities = await fetchFavouriteCities();
+        if (active) setFavouriteCities(cities);
+      } catch (error) {
+        if (active) console.error(error.message);
+      }
+    };
+
+    loadFavouriteCities();
+    return () => {
+      active = false;
+    };
+  }, [fetchFavouriteCities]);
+
+  useEffect(() => {
+    const cityId = apiResponse?.city?.cityId;
+    setIsFavourite(
+      Boolean(
+        cityId &&
+          favouriteCities.some(
+            (favouriteCity) => favouriteCity.city?.cityId === cityId,
+          ),
+      ),
+    );
+  }, [apiResponse?.city?.cityId, favouriteCities]);
+
+  const handleAddFavouriteCity = async () => {
+    const cityId = apiResponse?.city?.cityId;
+    if (!currentUser?.token || !cityId || isFavourite || addingFavourite) {
+      return;
+    }
+
+    setAddingFavourite(true);
+    try {
+      await createFavouriteCityApi(currentUser.token, cityId);
+      setIsFavourite(true);
+      toast.success(
+        "The city has been added to your favorites. You can now view it on your favourite cities page!",
+      );
+      try {
+        setFavouriteCities(await fetchFavouriteCities());
+      } catch (error) {
+        console.error(error.message);
+      }
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || error.message;
+      if (
+        typeof errorMessage === "string" &&
+        errorMessage.toLowerCase().includes("maximum number of favourite cities")
+      ) {
+        toast.error(
+          `FavouriteCities Max Reached, cities found: ${favouriteCities.length}`,
+        );
+      } else {
+        console.error(error.message);
+        toast.error(errorMessage || "Unable to add city to favourites.");
+      }
+    } finally {
+      setAddingFavourite(false);
+    }
+  };
+
   if (!apiResponse) return null;
 
   let iconCode = apiResponse.icon;
@@ -18,19 +104,47 @@ const DisplayWeatherData = ({ apiResponse }) => {
   return (
     <div>
       {
-        <div className="flex items-center gap-x-5">
-          {/* icon */}
-          <div className="text-[87px]">
-            <img src={iconUrl} />
-          </div>
-          <div>
-            {/* city name, country code */}
-            <div className="text-2xl font-semibold">
-              {apiResponse.city.name}, {apiResponse.city.country.countryCode}
+        <div className="flex items-center justify-between gap-x-5">
+          <div className="flex items-center gap-x-5">
+            {/* icon */}
+            <div className="text-[87px]">
+              <img src={iconUrl} alt={apiResponse.description || "Weather"} />
             </div>
-            {/* date */}
-            <div>Last Updated: {apiResponse.updatedOn}</div>
+            <div>
+              {/* city name, country code */}
+              <div className="text-2xl font-semibold">
+                {apiResponse.city.name},{" "}
+                {apiResponse.city.country.countryCode}
+              </div>
+              {/* date */}
+              <div>Last Updated: {apiResponse.updatedOn}</div>
+            </div>
           </div>
+          {currentUser?.token && apiResponse.city?.cityId && (
+            <button
+              type="button"
+              onClick={handleAddFavouriteCity}
+              disabled={isFavourite || addingFavourite}
+              aria-label={
+                isFavourite
+                  ? "City is already in favourites"
+                  : "Add city to favourites"
+              }
+              aria-pressed={isFavourite}
+              title={
+                isFavourite
+                  ? "Already in favourites"
+                  : "Add to favourites"
+              }
+              className="shrink-0 text-4xl transition hover:scale-110 disabled:cursor-default"
+            >
+              {isFavourite ? (
+                <FaStar className="text-yellow-400" />
+              ) : (
+                <FaRegStar className="text-white hover:text-yellow-300" />
+              )}
+            </button>
+          )}
         </div>
       }
       {

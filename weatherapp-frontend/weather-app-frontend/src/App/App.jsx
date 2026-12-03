@@ -9,6 +9,7 @@ import VerifyEmail from "../user/VerifyEmail";
 import LoadingIndicator from "../components/LoadingIndicator/LoadingIndicator";
 import WeatherData from "../components/CurrentWeatherData/WeatherData";
 import HistoryWeatherData from "../components/HistoryWeatherData/HistoryWeatherData";
+import FavouriteCities from "../FavouriteCities/FavouriteCities";
 import WelcomePage from "../components/WelcomePage/WelcomePage";
 import { AppContext } from "../Context/applicationContext";
 import Header from "../components/Header/Header";
@@ -69,6 +70,15 @@ const App = () => {
           element={
             <Header>
               <HistoryWeatherData currentUser={currentUser} />
+            </Header>
+          }
+        />
+        <Route
+          exact
+          path="/favouriteCities"
+          element={
+            <Header>
+              <FavouriteCities currentUser={currentUser} />
             </Header>
           }
         />

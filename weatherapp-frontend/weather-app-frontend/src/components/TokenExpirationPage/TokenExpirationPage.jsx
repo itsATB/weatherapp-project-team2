@@ -2,8 +2,8 @@ import React from "react";
 
 const TokenExpirationPage = () => {
   return (
-    <div className="flex items-center justify-center min-h-screen p-5 min-w-screen">
-      <div className="max-w-xl p-8 text-center text-purple-800 bg-gray-100 shadow-xl lg:max-w-3xl rounded-3xl lg:p-12">
+    <div className="flex min-h-screen min-w-screen items-center justify-center p-5">
+      <div className="max-w-xl rounded-3xl bg-gray-100 p-8 text-center text-purple-800 shadow-xl lg:max-w-3xl lg:p-12">
         <h3 className="text-2xl">Your session token has expired</h3>
 
         <div className="flex justify-center">
@@ -12,6 +12,8 @@ const TokenExpirationPage = () => {
             xmlns="http://www.w3.org/2000/svg"
             width="100"
             height="100"
+            viewBox="0 0 100 100"
+            aria-hidden="true"
           >
             <path
               fill="#FFCA28"

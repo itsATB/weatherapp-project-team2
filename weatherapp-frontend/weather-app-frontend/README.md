@@ -2,22 +2,6 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## AI weather briefing
-
-Create `.env.local` in this frontend directory and set:
-
-```env
-VITE_OPENAI_API_KEY=your_openai_api_key
-```
-
-Restart the Vite development server after changing the environment file. The
-briefing feature sends the displayed weather conditions directly from the
-browser to OpenAI.
-
-Vite embeds `VITE_` variables in browser code, so this key is visible to users
-and must not be used for a public deployment. Use a server-side endpoint to
-protect the key before deploying.
-
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

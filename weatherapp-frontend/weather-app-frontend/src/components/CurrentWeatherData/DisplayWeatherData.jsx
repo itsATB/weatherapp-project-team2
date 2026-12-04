@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BsEye, BsWater, BsThermometer, BsWind } from "react-icons/bs";
 import { FaRegStar, FaStar } from "react-icons/fa";
 import { toast } from "react-hot-toast";
@@ -16,9 +17,41 @@ import {
   getFavouriteCitiesApi,
 } from "../../util/ApiUtil";
 
+const requestOpenAiCompletion = async (requestBody) => {
+  const response = await fetch("/openai-api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
+  });
+
+  let responseData;
+  try {
+    responseData = await response.json();
+  } catch {
+    throw new Error("OpenAI returned an invalid response.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      responseData.error?.message ||
+        `OpenAI request failed with status ${response.status}.`,
+    );
+  }
+
+  const content = responseData.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) {
+    throw new Error("OpenAI returned an empty response.");
+  }
+
+  return content.trim();
+};
+
 const DisplayWeatherData = ({ apiResponse, currentUser }) => {
   const [favouriteCities, setFavouriteCities] = useState([]);
-  const [isFavourite, setIsFavourite] = useState(false);
+  const [optimisticFavouriteCityId, setOptimisticFavouriteCityId] =
+    useState(null);
   const [addingFavourite, setAddingFavourite] = useState(false);
   const [briefing, setBriefing] = useState(null);
   const [briefingLoading, setBriefingLoading] = useState(false);
@@ -26,19 +59,24 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
   const [weatherFact, setWeatherFact] = useState("");
   const [weatherFactLoading, setWeatherFactLoading] = useState(false);
   const [weatherFactError, setWeatherFactError] = useState("");
+  const [briefing, setBriefing] = useState(null);
+  const [briefingLoading, setBriefingLoading] = useState(false);
+  const [briefingError, setBriefingError] = useState("");
   const [loadingFavourites, setLoadingFavourites] = useState(
     Boolean(currentUser?.token),
   );
+  const token = currentUser?.token;
+  const cityId = apiResponse?.city?.cityId;
 
   const fetchFavouriteCities = useCallback(async () => {
-    if (!currentUser?.token) return [];
+    if (!token) return [];
 
-    const response = await getFavouriteCitiesApi(currentUser.token);
+    const response = await getFavouriteCitiesApi(token);
     if (!Array.isArray(response?.favouriteCities)) {
       throw new Error("The favourite cities response was invalid.");
     }
     return response.favouriteCities;
-  }, [currentUser?.token]);
+  }, [token]);
 
   useEffect(() => {
     let active = true;
@@ -61,22 +99,18 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
     };
   }, [fetchFavouriteCities]);
 
-  useEffect(() => {
-    const cityId = apiResponse?.city?.cityId;
-    setIsFavourite(
-      Boolean(
-        cityId &&
-          favouriteCities.some(
-            (favouriteCity) => favouriteCity.city?.cityId === cityId,
-          ),
-      ),
-    );
-  }, [apiResponse?.city?.cityId, favouriteCities]);
+  const isFavourite = Boolean(
+    cityId &&
+      (optimisticFavouriteCityId === cityId ||
+        favouriteCities.some(
+          (favouriteCity) => favouriteCity.city?.cityId === cityId,
+        )),
+  );
 
   const handleAddFavouriteCity = async () => {
     const cityId = apiResponse?.city?.cityId;
     if (
-      !currentUser?.token ||
+      !token ||
       !cityId ||
       isFavourite ||
       addingFavourite ||
@@ -87,8 +121,8 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
 
     setAddingFavourite(true);
     try {
-      await createFavouriteCityApi(currentUser.token, cityId);
-      setIsFavourite(true);
+      await createFavouriteCityApi(token, cityId);
+      setOptimisticFavouriteCityId(cityId);
       toast.success(
         "The city has been added to your favorites. You can now view it on your favourite cities page!",
       );
@@ -577,6 +611,47 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
           <p aria-live="polite" className="mt-4">
             {weatherFact}
           </p>
+        )}
+      </section>
+      <section
+        aria-labelledby="weather-briefing-title"
+        className="max-w-[500px] mx-auto mt-8 rounded-xl bg-black/30 p-5 text-white backdrop-blur"
+      >
+        <h2 id="weather-briefing-title" className="text-xl font-semibold">
+          AI Weather Briefing
+        </h2>
+        <p className="mt-1 text-sm text-white/80">
+          Get a short summary and practical tip for {apiResponse.city.name}.
+        </p>
+        <button
+          type="button"
+          onClick={handleGenerateBriefing}
+          disabled={briefingLoading}
+          className="mt-4 rounded-lg bg-purple-700 px-4 py-2 font-medium transition hover:bg-purple-600 disabled:cursor-wait disabled:opacity-70"
+        >
+          {briefingLoading ? "Generating..." : "Generate briefing"}
+        </button>
+        {briefingLoading && (
+          <p role="status" className="mt-3 text-sm">
+            Generating your weather briefing...
+          </p>
+        )}
+        {briefingError && (
+          <p role="alert" className="mt-3 text-sm text-red-200">
+            {briefingError}
+          </p>
+        )}
+        {briefing && (
+          <div aria-live="polite" className="mt-4 space-y-3">
+            <p>
+              <span className="font-semibold">Summary: </span>
+              {briefing.summary}
+            </p>
+            <p>
+              <span className="font-semibold">Tip: </span>
+              {briefing.tip}
+            </p>
+          </div>
         )}
       </section>
     </div>

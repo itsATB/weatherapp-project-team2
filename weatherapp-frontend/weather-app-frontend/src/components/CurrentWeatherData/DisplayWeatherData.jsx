@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BsEye, BsWater, BsThermometer, BsWind } from "react-icons/bs";
 import { FaRegStar, FaStar } from "react-icons/fa";
 import { toast } from "react-hot-toast";
@@ -52,6 +52,16 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
   const [optimisticFavouriteCityId, setOptimisticFavouriteCityId] =
     useState(null);
   const [addingFavourite, setAddingFavourite] = useState(false);
+  const [briefing, setBriefing] = useState(null);
+  const [briefingLoading, setBriefingLoading] = useState(false);
+  const [briefingError, setBriefingError] = useState("");
+  const [weatherFact, setWeatherFact] = useState("");
+  const [weatherFactLoading, setWeatherFactLoading] = useState(false);
+  const [weatherFactError, setWeatherFactError] = useState("");
+  const [activityPreference, setActivityPreference] = useState("outdoor");
+  const [activitySuggestions, setActivitySuggestions] = useState([]);
+  const [activityLoading, setActivityLoading] = useState(false);
+  const [activityError, setActivityError] = useState("");
   const [loadingFavourites, setLoadingFavourites] = useState(
     Boolean(currentUser?.token),
   );
@@ -125,7 +135,9 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
       const errorMessage = error.response?.data?.message || error.message;
       if (
         typeof errorMessage === "string" &&
-        errorMessage.toLowerCase().includes("maximum number of favourite cities")
+        errorMessage
+          .toLowerCase()
+          .includes("maximum number of favourite cities")
       ) {
         toast.error(
           `Favourite cities limit reached (${favouriteCities.length}).`,
@@ -295,16 +307,12 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
           <div className="flex items-center gap-x-5">
             {/* icon */}
             <div className="text-[87px]">
-              <img
-                src={iconUrl}
-                alt={apiResponse.description || "Weather"}
-              />
+              <img src={iconUrl} alt={apiResponse.description || "Weather"} />
             </div>
             <div>
               {/* city name, country code */}
               <div className="text-2xl font-semibold">
-                {apiResponse.city.name},{" "}
-                {apiResponse.city.country.countryCode}
+                {apiResponse.city.name}, {apiResponse.city.country.countryCode}
               </div>
               {/* date */}
               <div>Last Updated: {apiResponse.updatedOn}</div>
@@ -314,9 +322,7 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
             <button
               type="button"
               onClick={handleAddFavouriteCity}
-              disabled={
-                isFavourite || addingFavourite || loadingFavourites
-              }
+              disabled={isFavourite || addingFavourite || loadingFavourites}
               aria-label={
                 isFavourite
                   ? "City is already in favourites"
@@ -324,9 +330,7 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
               }
               aria-pressed={isFavourite}
               title={
-                isFavourite
-                  ? "Already in favourites"
-                  : "Add to favourites"
+                isFavourite ? "Already in favourites" : "Add to favourites"
               }
               className="shrink-0 text-4xl transition hover:scale-110 disabled:cursor-default"
             >
@@ -528,6 +532,133 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
           </div>
         </div>
       }
+      <section
+        aria-labelledby="weather-briefing-title"
+        className="max-w-[500px] mx-auto mt-8 rounded-xl bg-black/30 p-5 text-white backdrop-blur"
+      >
+        <h2 id="weather-briefing-title" className="text-xl font-semibold">
+          AI Weather Briefing
+        </h2>
+        <p className="mt-1 text-sm text-white/80">
+          Get a short summary and practical tip for {apiResponse.city.name}.
+        </p>
+        <button
+          type="button"
+          onClick={handleGenerateBriefing}
+          disabled={briefingLoading}
+          className="mt-4 rounded-lg bg-purple-700 px-4 py-2 font-medium transition hover:bg-purple-600 disabled:cursor-wait disabled:opacity-70"
+        >
+          {briefingLoading ? "Generating..." : "Generate briefing"}
+        </button>
+        {briefingLoading && (
+          <p role="status" className="mt-3 text-sm">
+            Generating your weather briefing...
+          </p>
+        )}
+        {briefingError && (
+          <p role="alert" className="mt-3 text-sm text-red-200">
+            {briefingError}
+          </p>
+        )}
+        {briefing && (
+          <div aria-live="polite" className="mt-4 space-y-3">
+            <p>
+              <span className="font-semibold">Summary: </span>
+              {briefing.summary}
+            </p>
+            <p>
+              <span className="font-semibold">Tip: </span>
+              {briefing.tip}
+            </p>
+          </div>
+        )}
+      </section>
+      <section
+        aria-labelledby="weather-fact-title"
+        className="max-w-[500px] mx-auto mt-4 rounded-xl bg-black/30 p-5 text-white backdrop-blur"
+      >
+        <h2 id="weather-fact-title" className="text-xl font-semibold">
+          Weather Fact
+        </h2>
+        <p className="mt-1 text-sm text-white/80">
+          Discover a fact related to the current weather in{" "}
+          {apiResponse.city.name}.
+        </p>
+        <button
+          type="button"
+          onClick={handleGenerateWeatherFact}
+          disabled={weatherFactLoading}
+          className="mt-4 rounded-lg bg-purple-700 px-4 py-2 font-medium transition hover:bg-purple-600 disabled:cursor-wait disabled:opacity-70"
+        >
+          {weatherFactLoading ? "Finding a fact..." : "Get a weather fact"}
+        </button>
+        {weatherFactLoading && (
+          <p role="status" className="mt-3 text-sm">
+            Finding a weather fact...
+          </p>
+        )}
+        {weatherFactError && (
+          <p role="alert" className="mt-3 text-sm text-red-200">
+            {weatherFactError}
+          </p>
+        )}
+        {weatherFact && (
+          <p aria-live="polite" className="mt-4">
+            {weatherFact}
+          </p>
+        )}
+      </section>
+      <section
+        aria-labelledby="weather-activities-title"
+        className="max-w-[500px] mx-auto mt-4 rounded-xl bg-black/30 p-5 text-white backdrop-blur"
+      >
+        <h2 id="weather-activities-title" className="text-xl font-semibold">
+          Weather-Based Activities
+        </h2>
+        <p className="mt-1 text-sm text-white/80">
+          Choose a preference to get ideas for {apiResponse.city.name}.
+        </p>
+        <label
+          htmlFor="activity-preference"
+          className="mt-4 block text-sm font-medium"
+        >
+          Activity preference
+        </label>
+        <select
+          id="activity-preference"
+          value={activityPreference}
+          onChange={(event) => setActivityPreference(event.target.value)}
+          className="mt-1 rounded-lg border border-white/30 bg-purple-950 px-3 py-2 text-white"
+        >
+          <option value="outdoor">Outdoor</option>
+          <option value="indoor">Indoor</option>
+        </select>
+        <button
+          type="button"
+          onClick={handleSuggestActivities}
+          disabled={activityLoading}
+          className="ml-3 mt-4 rounded-lg bg-purple-700 px-4 py-2 font-medium transition hover:bg-purple-600 disabled:cursor-wait disabled:opacity-70"
+        >
+          {activityLoading ? "Finding activities..." : "Suggest activities"}
+        </button>
+        {activityLoading && (
+          <p role="status" className="mt-3 text-sm">
+            Finding activities for this weather...
+          </p>
+        )}
+        {activityError && (
+          <p role="alert" className="mt-3 text-sm text-red-200">
+            {activityError}
+          </p>
+        )}
+        {activitySuggestions.length > 0 && (
+          <ul aria-live="polite" className="mt-4 list-disc space-y-2 pl-5">
+            {activitySuggestions.map((suggestion, index) => (
+              <li key={`${index}-${suggestion}`}>{suggestion}</li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 };

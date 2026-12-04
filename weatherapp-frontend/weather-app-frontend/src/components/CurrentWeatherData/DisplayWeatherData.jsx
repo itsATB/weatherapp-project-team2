@@ -26,6 +26,10 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
   const [weatherFact, setWeatherFact] = useState("");
   const [weatherFactLoading, setWeatherFactLoading] = useState(false);
   const [weatherFactError, setWeatherFactError] = useState("");
+  const [activityPreference, setActivityPreference] = useState("outdoor");
+  const [activitySuggestions, setActivitySuggestions] = useState([]);
+  const [activityLoading, setActivityLoading] = useState(false);
+  const [activityError, setActivityError] = useState("");
   const [loadingFavourites, setLoadingFavourites] = useState(
     Boolean(currentUser?.token),
   );
@@ -257,6 +261,89 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
       setWeatherFactError(error.message || "Unable to generate a weather fact.");
     } finally {
       setWeatherFactLoading(false);
+    }
+  };
+
+  const handleSuggestActivities = async () => {
+    const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
+    if (!apiKey) {
+      setActivityError(
+        "OpenAI API key is missing. Add VITE_OPENAI_API_KEY to .env.local and restart the frontend.",
+      );
+      return;
+    }
+
+    setActivityLoading(true);
+    setActivityError("");
+    setActivitySuggestions([]);
+
+    try {
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content:
+                'Suggest three simple activities suited to the supplied current weather and the user\'s indoor/outdoor preference. Return JSON with a "suggestions" array of short strings. Do not invent weather conditions.',
+            },
+            {
+              role: "user",
+              content: JSON.stringify({
+                preference: activityPreference,
+                weather: {
+                  city: `${apiResponse.city.name}, ${apiResponse.city.country.countryCode}`,
+                  temperatureCelsius: apiResponse.temp,
+                  feelsLikeCelsius: apiResponse.feelsLike,
+                  conditions: apiResponse.description,
+                  humidityPercent: apiResponse.humidity,
+                  windSpeedMetersPerSecond: apiResponse.windSpeed,
+                  cloudinessPercent: apiResponse.cloudsAll,
+                  visibilityMeters: apiResponse.visibility,
+                },
+              }),
+            },
+          ],
+        }),
+      });
+
+      const responseData = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          responseData.error?.message ||
+            `OpenAI request failed with status ${response.status}.`,
+        );
+      }
+
+      const content = responseData.choices?.[0]?.message?.content;
+      if (typeof content !== "string" || !content) {
+        throw new Error("OpenAI returned no activity suggestions.");
+      }
+
+      const parsedResponse = JSON.parse(content);
+      if (
+        !Array.isArray(parsedResponse.suggestions) ||
+        parsedResponse.suggestions.length === 0 ||
+        !parsedResponse.suggestions.every(
+          (suggestion) => typeof suggestion === "string" && suggestion.trim(),
+        )
+      ) {
+        throw new Error("OpenAI returned invalid activity suggestions.");
+      }
+
+      setActivitySuggestions(parsedResponse.suggestions);
+    } catch (error) {
+      setActivityError(
+        error.message || "Unable to generate activity suggestions.",
+      );
+    } finally {
+      setActivityLoading(false);
     }
   };
 
@@ -577,6 +664,57 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
           <p aria-live="polite" className="mt-4">
             {weatherFact}
           </p>
+        )}
+      </section>
+      <section
+        aria-labelledby="weather-activities-title"
+        className="max-w-[500px] mx-auto mt-4 rounded-xl bg-black/30 p-5 text-white backdrop-blur"
+      >
+        <h2 id="weather-activities-title" className="text-xl font-semibold">
+          Weather-Based Activities
+        </h2>
+        <p className="mt-1 text-sm text-white/80">
+          Choose a preference to get ideas for {apiResponse.city.name}.
+        </p>
+        <label
+          htmlFor="activity-preference"
+          className="mt-4 block text-sm font-medium"
+        >
+          Activity preference
+        </label>
+        <select
+          id="activity-preference"
+          value={activityPreference}
+          onChange={(event) => setActivityPreference(event.target.value)}
+          className="mt-1 rounded-lg border border-white/30 bg-purple-950 px-3 py-2 text-white"
+        >
+          <option value="outdoor">Outdoor</option>
+          <option value="indoor">Indoor</option>
+        </select>
+        <button
+          type="button"
+          onClick={handleSuggestActivities}
+          disabled={activityLoading}
+          className="ml-3 mt-4 rounded-lg bg-purple-700 px-4 py-2 font-medium transition hover:bg-purple-600 disabled:cursor-wait disabled:opacity-70"
+        >
+          {activityLoading ? "Finding activities..." : "Suggest activities"}
+        </button>
+        {activityLoading && (
+          <p role="status" className="mt-3 text-sm">
+            Finding activities for this weather...
+          </p>
+        )}
+        {activityError && (
+          <p role="alert" className="mt-3 text-sm text-red-200">
+            {activityError}
+          </p>
+        )}
+        {activitySuggestions.length > 0 && (
+          <ul aria-live="polite" className="mt-4 list-disc space-y-2 pl-5">
+            {activitySuggestions.map((suggestion, index) => (
+              <li key={`${index}-${suggestion}`}>{suggestion}</li>
+            ))}
+          </ul>
         )}
       </section>
     </div>

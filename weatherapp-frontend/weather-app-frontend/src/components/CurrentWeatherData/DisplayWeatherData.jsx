@@ -16,9 +16,41 @@ import {
   getFavouriteCitiesApi,
 } from "../../util/ApiUtil";
 
+const requestOpenAiCompletion = async (requestBody) => {
+  const response = await fetch("/openai-api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
+  });
+
+  let responseData;
+  try {
+    responseData = await response.json();
+  } catch {
+    throw new Error("OpenAI returned an invalid response.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      responseData.error?.message ||
+        `OpenAI request failed with status ${response.status}.`,
+    );
+  }
+
+  const content = responseData.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) {
+    throw new Error("OpenAI returned an empty response.");
+  }
+
+  return content.trim();
+};
+
 const DisplayWeatherData = ({ apiResponse, currentUser }) => {
   const [favouriteCities, setFavouriteCities] = useState([]);
-  const [isFavourite, setIsFavourite] = useState(false);
+  const [optimisticFavouriteCityId, setOptimisticFavouriteCityId] =
+    useState(null);
   const [addingFavourite, setAddingFavourite] = useState(false);
   const [briefing, setBriefing] = useState(null);
   const [briefingLoading, setBriefingLoading] = useState(false);
@@ -33,16 +65,18 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
   const [loadingFavourites, setLoadingFavourites] = useState(
     Boolean(currentUser?.token),
   );
+  const token = currentUser?.token;
+  const cityId = apiResponse?.city?.cityId;
 
   const fetchFavouriteCities = useCallback(async () => {
-    if (!currentUser?.token) return [];
+    if (!token) return [];
 
-    const response = await getFavouriteCitiesApi(currentUser.token);
+    const response = await getFavouriteCitiesApi(token);
     if (!Array.isArray(response?.favouriteCities)) {
       throw new Error("The favourite cities response was invalid.");
     }
     return response.favouriteCities;
-  }, [currentUser?.token]);
+  }, [token]);
 
   useEffect(() => {
     let active = true;
@@ -65,22 +99,18 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
     };
   }, [fetchFavouriteCities]);
 
-  useEffect(() => {
-    const cityId = apiResponse?.city?.cityId;
-    setIsFavourite(
-      Boolean(
-        cityId &&
+  const isFavourite = Boolean(
+    cityId &&
+      (optimisticFavouriteCityId === cityId ||
         favouriteCities.some(
           (favouriteCity) => favouriteCity.city?.cityId === cityId,
-        ),
-      ),
-    );
-  }, [apiResponse?.city?.cityId, favouriteCities]);
+        )),
+  );
 
   const handleAddFavouriteCity = async () => {
     const cityId = apiResponse?.city?.cityId;
     if (
-      !currentUser?.token ||
+      !token ||
       !cityId ||
       isFavourite ||
       addingFavourite ||
@@ -91,8 +121,8 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
 
     setAddingFavourite(true);
     try {
-      await createFavouriteCityApi(currentUser.token, cityId);
-      setIsFavourite(true);
+      await createFavouriteCityApi(token, cityId);
+      setOptimisticFavouriteCityId(cityId);
       toast.success(
         "The city has been added to your favorites. You can now view it on your favourite cities page!",
       );
@@ -135,42 +165,39 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
     setBriefing(null);
 
     try {
-      const response = await fetch(
-        "https://api.openai.com/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model: "gpt-4o-mini",
-            response_format: { type: "json_object" },
-            messages: [
-              {
-                role: "system",
-                content:
-                  'Create a concise weather briefing using only the supplied weather data. Return JSON with string fields "summary" and "tip". The summary should be one or two short sentences, and the tip should be one practical suggestion.',
-              },
-              {
-                role: "user",
-                content: JSON.stringify({
-                  city: `${apiResponse.city.name}, ${apiResponse.city.country.countryCode}`,
-                  temperatureCelsius: apiResponse.temp,
-                  feelsLikeCelsius: apiResponse.feelsLike,
-                  conditions: apiResponse.description,
-                  lowCelsius: apiResponse.tempMin,
-                  highCelsius: apiResponse.tempMax,
-                  humidityPercent: apiResponse.humidity,
-                  windSpeedMetersPerSecond: apiResponse.windSpeed,
-                  cloudinessPercent: apiResponse.cloudsAll,
-                  visibilityMeters: apiResponse.visibility,
-                }),
-              },
-            ],
-          }),
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
         },
-      );
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content:
+                'Create a concise weather briefing using only the supplied weather data. Return JSON with string fields "summary" and "tip". The summary should be one or two short sentences, and the tip should be one practical suggestion.',
+            },
+            {
+              role: "user",
+              content: JSON.stringify({
+                city: `${apiResponse.city.name}, ${apiResponse.city.country.countryCode}`,
+                temperatureCelsius: apiResponse.temp,
+                feelsLikeCelsius: apiResponse.feelsLike,
+                conditions: apiResponse.description,
+                lowCelsius: apiResponse.tempMin,
+                highCelsius: apiResponse.tempMax,
+                humidityPercent: apiResponse.humidity,
+                windSpeedMetersPerSecond: apiResponse.windSpeed,
+                cloudinessPercent: apiResponse.cloudsAll,
+                visibilityMeters: apiResponse.visibility,
+              }),
+            },
+          ],
+        }),
+      });
 
       const responseData = await response.json();
       if (!response.ok) {
@@ -217,39 +244,36 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
     setWeatherFact("");
 
     try {
-      const response = await fetch(
-        "https://api.openai.com/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model: "gpt-4o-mini",
-            messages: [
-              {
-                role: "system",
-                content:
-                  "Share one short, interesting, scientifically accurate fact related to the supplied current weather. Keep it to one or two sentences and do not invent measurements or claim a forecast that is not provided.",
-              },
-              {
-                role: "user",
-                content: JSON.stringify({
-                  city: `${apiResponse.city.name}, ${apiResponse.city.country.countryCode}`,
-                  temperatureCelsius: apiResponse.temp,
-                  feelsLikeCelsius: apiResponse.feelsLike,
-                  conditions: apiResponse.description,
-                  humidityPercent: apiResponse.humidity,
-                  windSpeedMetersPerSecond: apiResponse.windSpeed,
-                  cloudinessPercent: apiResponse.cloudsAll,
-                  visibilityMeters: apiResponse.visibility,
-                }),
-              },
-            ],
-          }),
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
         },
-      );
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          messages: [
+            {
+              role: "system",
+              content:
+                "Share one short, interesting, scientifically accurate fact related to the supplied current weather. Keep it to one or two sentences and do not invent measurements or claim a forecast that is not provided.",
+            },
+            {
+              role: "user",
+              content: JSON.stringify({
+                city: `${apiResponse.city.name}, ${apiResponse.city.country.countryCode}`,
+                temperatureCelsius: apiResponse.temp,
+                feelsLikeCelsius: apiResponse.feelsLike,
+                conditions: apiResponse.description,
+                humidityPercent: apiResponse.humidity,
+                windSpeedMetersPerSecond: apiResponse.windSpeed,
+                cloudinessPercent: apiResponse.cloudsAll,
+                visibilityMeters: apiResponse.visibility,
+              }),
+            },
+          ],
+        }),
+      });
 
       const responseData = await response.json();
       if (!response.ok) {
@@ -266,97 +290,9 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
 
       setWeatherFact(content.trim());
     } catch (error) {
-      setWeatherFactError(
-        error.message || "Unable to generate a weather fact.",
-      );
+      setWeatherFactError(error.message || "Unable to generate a weather fact.");
     } finally {
       setWeatherFactLoading(false);
-    }
-  };
-
-  const handleSuggestActivities = async () => {
-    const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
-    if (!apiKey) {
-      setActivityError(
-        "OpenAI API key is missing. Add VITE_OPENAI_API_KEY to .env.local and restart the frontend.",
-      );
-      return;
-    }
-
-    setActivityLoading(true);
-    setActivityError("");
-    setActivitySuggestions([]);
-
-    try {
-      const response = await fetch(
-        "https://api.openai.com/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model: "gpt-4o-mini",
-            response_format: { type: "json_object" },
-            messages: [
-              {
-                role: "system",
-                content:
-                  'Suggest three simple activities suited to the supplied current weather and the user\'s indoor/outdoor preference. Return JSON with a "suggestions" array of short strings. Do not invent weather conditions.',
-              },
-              {
-                role: "user",
-                content: JSON.stringify({
-                  preference: activityPreference,
-                  weather: {
-                    city: `${apiResponse.city.name}, ${apiResponse.city.country.countryCode}`,
-                    temperatureCelsius: apiResponse.temp,
-                    feelsLikeCelsius: apiResponse.feelsLike,
-                    conditions: apiResponse.description,
-                    humidityPercent: apiResponse.humidity,
-                    windSpeedMetersPerSecond: apiResponse.windSpeed,
-                    cloudinessPercent: apiResponse.cloudsAll,
-                    visibilityMeters: apiResponse.visibility,
-                  },
-                }),
-              },
-            ],
-          }),
-        },
-      );
-
-      const responseData = await response.json();
-      if (!response.ok) {
-        throw new Error(
-          responseData.error?.message ||
-            `OpenAI request failed with status ${response.status}.`,
-        );
-      }
-
-      const content = responseData.choices?.[0]?.message?.content;
-      if (typeof content !== "string" || !content) {
-        throw new Error("OpenAI returned no activity suggestions.");
-      }
-
-      const parsedResponse = JSON.parse(content);
-      if (
-        !Array.isArray(parsedResponse.suggestions) ||
-        parsedResponse.suggestions.length === 0 ||
-        !parsedResponse.suggestions.every(
-          (suggestion) => typeof suggestion === "string" && suggestion.trim(),
-        )
-      ) {
-        throw new Error("OpenAI returned invalid activity suggestions.");
-      }
-
-      setActivitySuggestions(parsedResponse.suggestions);
-    } catch (error) {
-      setActivityError(
-        error.message || "Unable to generate activity suggestions.",
-      );
-    } finally {
-      setActivityLoading(false);
     }
   };
 

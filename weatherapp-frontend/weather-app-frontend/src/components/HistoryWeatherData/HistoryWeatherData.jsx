@@ -4,6 +4,7 @@ import DisplayWeatherData from "../CurrentWeatherData/DisplayWeatherData";
 import NoHistoryWeatherPresent from "./NoHistoryWeatherPresent";
 import LoadingIndicator from "../LoadingIndicator/LoadingIndicator";
 import toast from "react-hot-toast";
+import TokenExpirationPage from "../TokenExpirationPage/TokenExpirationPage.jsx";
 
 const HistoryWeatherData = ({ currentUser }) => {
   const [results, setResults] = useState([]);
@@ -34,6 +35,9 @@ const HistoryWeatherData = ({ currentUser }) => {
     };
     getMyResults();
   }, []);
+    if (tokenExpired) {
+      return <TokenExpirationPage />;
+    }
   if (loading) {
     return <LoadingIndicator />;
   }

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BsEye, BsWater, BsThermometer, BsWind } from "react-icons/bs";
 import { FaRegStar, FaStar } from "react-icons/fa";
 import { toast } from "react-hot-toast";
@@ -52,6 +52,9 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
   const [optimisticFavouriteCityId, setOptimisticFavouriteCityId] =
     useState(null);
   const [addingFavourite, setAddingFavourite] = useState(false);
+  const [briefing, setBriefing] = useState(null);
+  const [briefingLoading, setBriefingLoading] = useState(false);
+  const [briefingError, setBriefingError] = useState("");
   const [loadingFavourites, setLoadingFavourites] = useState(
     Boolean(currentUser?.token),
   );
@@ -528,6 +531,47 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
           </div>
         </div>
       }
+      <section
+        aria-labelledby="weather-briefing-title"
+        className="max-w-[500px] mx-auto mt-8 rounded-xl bg-black/30 p-5 text-white backdrop-blur"
+      >
+        <h2 id="weather-briefing-title" className="text-xl font-semibold">
+          AI Weather Briefing
+        </h2>
+        <p className="mt-1 text-sm text-white/80">
+          Get a short summary and practical tip for {apiResponse.city.name}.
+        </p>
+        <button
+          type="button"
+          onClick={handleGenerateBriefing}
+          disabled={briefingLoading}
+          className="mt-4 rounded-lg bg-purple-700 px-4 py-2 font-medium transition hover:bg-purple-600 disabled:cursor-wait disabled:opacity-70"
+        >
+          {briefingLoading ? "Generating..." : "Generate briefing"}
+        </button>
+        {briefingLoading && (
+          <p role="status" className="mt-3 text-sm">
+            Generating your weather briefing...
+          </p>
+        )}
+        {briefingError && (
+          <p role="alert" className="mt-3 text-sm text-red-200">
+            {briefingError}
+          </p>
+        )}
+        {briefing && (
+          <div aria-live="polite" className="mt-4 space-y-3">
+            <p>
+              <span className="font-semibold">Summary: </span>
+              {briefing.summary}
+            </p>
+            <p>
+              <span className="font-semibold">Tip: </span>
+              {briefing.tip}
+            </p>
+          </div>
+        )}
+      </section>
     </div>
   );
 };
